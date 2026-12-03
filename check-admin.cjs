@@ -1,0 +1,67 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {once}=require('node:events');
+const {createApi}=require('./server.cjs');
+const {erpModel:M,erpAdmin:A,erpLinks:L,erpResearch:D}=globalThis;
+const date='2026-12-03';
+let i=0;
+const a=(kind,fields={})=>({id:'v9-'+ ++i,kind,date,...fields});
+let s=M.sample();
+s=L.update(s,a('bom',{sku:'样品款 A',material:'M-001',milli:500,waste:1250}));
+const quote={sku:'样品款 A',cents:250,note:'秋季样件'};
+assert.throws(()=>A.apply(s,a('ieQuote',quote)),/缺少物料单价/);
+s=A.apply(s,a('ieRate',{material:'M-001',cents:1000}));
+s=A.apply(s,a('ieQuote',quote));
+s=A.apply(s,a('ieRate',{material:'M-001',cents:2000}));
+const q2=a('ieQuote',quote);
+s=A.apply(s,q2);assert.equal(A.apply(s,q2),s);
+assert.deepEqual(A.store(s).quotes.map(x=>[x.version,x.total,x.lines[0].cents,x.lines[0].rateCents]),[[1,813,563,1000],[2,1375,1125,2000]]);
+assert.throws(()=>A.apply(s,a('ieRate',{material:'M-001',cents:'1.25'})),/整数/);
+const rd=(kind,f)=>s=D.change(s,a(kind,f));
+rd('rdPlan',{code:'P9',name:'样衣',owner:'演示',due:date,season:'秋'});
+rd('rdDesign',{code:'D9',name:'样式',ref:'P9'});
+rd('rdPattern',{code:'B9',name:'纸样一',ref:'D9'});
+D.steps.forEach(stage=>rd('rdStep',{ref:'B9',stage}));
+rd('rdSubmit',{ref:'B9'});rd('rdDecide',{ref:'B9',decision:'退回',note:'修改轮廓'});
+rd('rdSubmit',{ref:'B9',note:'已修改'});rd('rdDecide',{ref:'B9',decision:'批准'});
+assert.deepEqual(A.patternStats(s),[{date,pattern:'B9',cut:1,steps:3,submitted:2,approved:1,returned:1}]);
+console.log('PASS IE version snapshots, exact rounding, and pattern event counts');
+
+(async()=>{
+ const tokens={admin:'aa'.repeat(14),reader:'rr'.repeat(14),designer:'dd'.repeat(14)};
+ const exportToken='xx'.repeat(14);
+ assert.throws(()=>createApi({tokens,exportToken:tokens.admin}),/distinct/);
+ const server=createApi({tokens,exportToken});server.listen(0,'127.0.0.1');await once(server,'listening');
+ const root='http://127.0.0.1:'+server.address().port;
+ const req=async(path,token,body,method)=>{
+  const r=await fetch(root+path,{method:method||(body?'POST':'GET'),headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  return [r.status,await r.json()];
+ };
+ const send=(role,v,action)=>req('/actions',tokens[role],{version:v,action});
+ const summary='/integrations/v1/summary';
+ try{
+  assert.equal((await req(summary,tokens.admin))[0],401);
+  assert.equal((await req(summary,exportToken,'','POST'))[0],405);
+  const [code,data]=await req(summary,exportToken);
+  assert.equal(code,200);assert.deepEqual(Object.keys(data).sort(),['environment','productionOrders','release']);
+  assert.equal(data.release,require('./package.json').version);assert.ok(data.productionOrders>0);
+  assert.equal((await req('/state',exportToken))[0],401);
+  assert.equal((await req('/audit',exportToken))[0],401);
+  const cfg=a('sysConfig',{name:'测试工作区',memo:'演示页脚'});
+  assert.equal((await send('designer',0,cfg))[0],403);
+  assert.equal((await send('admin',0,cfg))[0],200);
+  const ctl=a('sysControl',{decision:'冻结',note:'测试盘点'});
+  assert.equal((await send('designer',1,ctl))[0],403);
+  assert.equal((await send('admin',1,ctl))[0],200);
+  const cost=a('ieRate',{material:'M-001',cents:1000});
+  assert.equal((await send('designer',2,cost))[0],423);
+  assert.equal((await send('admin',2,{...cfg,id:'cfg-2'}))[0],423);
+  assert.equal((await send('admin',2,{...ctl,id:'ctl-2'}))[0],422);
+  const during=(await req('/state',tokens.reader))[1];
+  assert.equal(during.version,2);assert.equal(A.config(during.state).memo,'演示页脚');assert.ok(A.locked(during.state));
+  assert.equal((await send('admin',2,a('sysControl',{decision:'恢复',note:'盘点完毕'})))[0],200);
+  assert.equal((await send('designer',3,cost))[0],200);
+  assert.equal((await req('/audit',tokens.admin))[1].entries.length,4);
+  console.log('PASS SQLite-backed settings, freeze/resume, audit and scoped local read-only interface');
+ }finally{server.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

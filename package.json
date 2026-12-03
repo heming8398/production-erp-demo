@@ -1,0 +1,12 @@
+{
+  "name": "independent-production-erp-demo",
+  "private": true,
+  "scripts": {
+    "dev": "node server.cjs",
+    "start": "node server.cjs",
+    "build": "node build.cjs",
+    "test": "node check.cjs && node check-extended.cjs && node check-links.cjs && node check-floor.cjs && node check-research.cjs && node check-ledger.cjs && node check-logistics.cjs && node check-api.cjs && node check-admin.cjs && node check-workspaces.cjs && node check-backup.cjs && node check-accounts.cjs && node check-print-demo.cjs && node check-integrations.cjs && node check-demo.cjs",
+    "demo": "node run-demo.cjs"
+  },
+  "version": "15.0.0"
+}

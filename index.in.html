@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="erp-mode" content="offline"><meta name="viewport" content="width=device-width,initial-scale=1"><title>生产 ERP 工作台 · 独立演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#16253d;font:15px system-ui,sans-serif}header{background:#0f213d;color:#fff;padding:21px clamp(16px,4vw,42px);display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:21px}header span{font-size:12px;color:#c3d6ef}aside{background:#fff;border-right:1px solid #dce5f1;padding:16px;max-height:calc(100vh - 68px);overflow:auto}main{padding:clamp(13px,3vw,31px);min-width:0}.layout{display:grid;grid-template-columns:235px minmax(0,1fr)}.tag{display:inline-block;border-radius:18px;background:#eaf2ff;color:#174ec0;padding:4px 9px;font-size:12px}.notice,.box{background:white;border:1px solid #dce5f1;border-radius:12px;padding:16px;margin:0 0 14px}.notice{border-left:4px solid #e6ab3e;color:#5b400d}.nav{display:block;width:100%;text-align:left;padding:8px 9px;background:transparent;color:#243750;margin:3px 0}.nav[aria-current=true]{background:#e6efff;color:#174ec0;font-weight:700}summary{padding:8px 0;cursor:pointer;font-weight:650}button{font:inherit;border:0;border-radius:7px;padding:9px 15px;background:#255ed1;color:white;cursor:pointer}button:hover{filter:brightness(.93)}button.light{background:#dce8fb;color:#19418e}h1{font-size:26px;margin:0 0 8px}h2{font-size:17px;margin-top:0}.sub{color:#576b82;margin:0 0 16px}.metrics,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px}.metric{background:#eef4ff;border-radius:8px;padding:12px;color:#325079}.metric strong{display:block;font-size:24px;color:#183968}label{display:grid;gap:5px;font-size:13px;font-weight:600}input,select{width:100%;border:1px solid #b6c7df;border-radius:7px;padding:9px;font:inherit;min-height:42px;color:#142942;background:white}form button{margin-top:12px}.scroller{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid #e0e8f3;padding:9px;font-size:13px}th{color:#4d6382;background:#f4f7fc}#note{font-weight:650;color:#194c29;padding:0 0 8px}#note.error{color:#a32427}.top-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tiny{font-size:12px;color:#687b93}a{color:#174ec0}@media(max-width:760px){.layout{display:block}aside{max-height:190px;border:0;border-bottom:1px solid #dce5f1}header{padding:14px}header strong{font-size:17px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}}
+.ticket{border:1px solid #333;padding:12px;margin:10px;break-inside:avoid}#printout{display:none}@media print{body>*:not(#printout){display:none!important}#printout{display:block;color:black}}
+</style>
+<header><strong>生产 ERP 工作台</strong><span>独立演示 · 不连接原系统</span></header><div class="layout"><aside id="menu" aria-label="业务模块"></aside><main><div class="notice">仅使用虚构数据。菜单来自网页版功能盘点；只有标为「可试」的流程已实现。只用虚构数据；独立 HTML 保存到浏览器，通过本机服务打开才写入测试数据库。秦丝已实测单件全量入库复核和撤销；其余未单列实测的规则仅为独立演示。</div><div id="access"></div><div id="note" role="status"></div><div id="page"></div></main></div>
+<div id="printout"></div>
+<script>/*CATALOG*/</script><script>/*MODEL*/</script><script>/*EXTRA*/</script><script>/*LINKS*/</script><script>/*FLOOR*/</script><script>/*RESEARCH*/</script><script>/*LEDGER*/</script><script>/*LOGISTICS*/</script><script>/*ADMIN*/</script><script>/*PRINTMODEL*/</script><script>/*RELEASE*/</script>
+<script>
+const M=globalThis.erpModel,C=globalThis.erpCatalog,K='production-erp-independent-v4';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=()=>{try{return JSON.parse(localStorage.getItem(K))||M.sample()}catch{return M.sample()}};
+const serverMode=document.querySelector('meta[name=erp-mode]').content==='server';
+let credential='',role='',workspace='',actor='',revision=0,loading=false;
+let s=serverMode?M.sample():get(),group=-1,item='工作台',mode='',query='';
+/*EXTUI*/
+/*LINKUI*/
+/*FLOORUI*/
+/*RESEARCHUI*/
+/*LEDGERUI*/
+/*LOGISTICSUI*/
+/*ADMINUI*/
+/*PRINTUI*/
+const implemented=new Set(['生产单','质检单','生产入库','成品入库','成品库存流水',...extraPages,...Object.keys(L.pages),...Object.keys(F.pages),...Object.keys(D.pages),...Object.keys(G.pages),...Object.keys(H.pages),...Object.keys(A.pages)]);
+const menu=document.getElementById('menu'),page=document.getElementById('page'),note=document.getElementById('note');
+function nav(){menu.innerHTML='<button class="nav" data-g="-1" data-item="工作台">工作台</button>'+C.map(([g,items],i)=>'<details '+(i===group?'open':'')+'><summary>'+esc(g)+'</summary>'+items.map(x=>'<button class="nav" aria-current="'+(item===x&&group===i)+'" data-g="'+i+'" data-item="'+esc(x)+'">'+esc(x)+(implemented.has(x)?' <span class="tag">可试</span>':(A.partial[x]?' <span class="tag">部分</span>':''))+'</button>').join('')+'</details>').join('');}
+function show(g,x){group=g;item=x;mode='';query='';note.textContent='';patternStart='';patternEnd='';nav();draw();}
+function table(cols,rows){return '<div class="scroller"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'">没有匹配的记录</td></tr>')+'</tbody></table></div>';}
+const qty=(label,key,min=0)=>'<label>'+label+'<input required type="number" step="1" min="'+min+'" name="'+key+'"></label>';
+const inp=(label,key,type='text')=>'<label>'+label+'<input required name="'+key+'" type="'+type+'"></label>';
+const select=()=>'<label>关联生产单<select required name="no"><option value="">请选择</option>'+s.orders.map(x=>'<option value="'+esc(x.no)+'">'+esc(x.no+' · '+x.sku)+'</option>').join('')+'</select></label>';
+function receiptSelect(states){return '<label>入库单<select name="ref" required><option value="">请选择</option>'+(s.receipts||[]).filter(d=>states.includes(d.status)).map(d=>'<option value="'+esc(d.id)+'">'+esc(d.id+' · '+d.sku+' · '+d.status+' · 已复核 '+d.posted+'/'+d.qty)+'</option>').join('')+'</select></label>'; }
+function form(k){if(!k)return ''; const fields={order:inp('生产单号','no')+inp('商品款号','sku')+inp('加工厂','factory')+inp('交期','due','date')+qty('计划数量','qty',1),progress:select()+inp('当前工序','stage')+qty('累计完工数','qty'),inspect:select()+qty('本次合格数','good')+qty('本次不合格数','bad')+'<label>异常说明<input name="note"></label>',draft:select()+inp('入库仓库','warehouse')+qty('入库数量','qty',1),review:receiptSelect(['待复核','部分复核'])+qty('本次复核数量','qty',1),revoke:receiptSelect(['草稿','待复核','部分复核','已复核'])+inp('撤销理由','note'),submit:receiptSelect(['草稿'])};return '<form class="box" data-kind="'+k+'"><h2>'+({order:'新建生产单',progress:'登记工序',inspect:'登记质检',draft:'新建入库草稿',review:'复核入库单',revoke:'撤销入库单',submit:'提交入库草稿'}[k])+'</h2><div class="fields">'+fields[k]+'</div><button>保存演示记录</button> <button type="button" class="light" data-mode="">取消</button></form>';}
+const match=(...vals)=>vals.join(' ').toLowerCase().includes(query.trim().toLowerCase());
+const orderRows=()=>s.orders.filter(o=>match(o.no,o.sku,o.factory,o.stage)).map(o=>[o.no,o.sku,o.factory,o.due,o.stage,o.planned,o.done,o.good,o.bad,M.stock(s,o.no)]);
+const find=()=>'<label>筛选<input id="search" placeholder="输入单号、商品或仓库" value="'+esc(query)+'"></label>';
+function reportTable(){if(A.pages[item])return admRows(A.pages[item]);if(H.pages[item])return lgRows(H.pages[item]);if(G.pages[item])return gRows(G.pages[item]);if(D.pages[item])return rdRows(D.pages[item]);if(F.pages[item])return floorRows(F.pages[item]);if(L.pages[item])return linksRows(L.pages[item]);if(extraPages.has(item))return extraRows();if(item==='质检单')return table(['生产单号','合格数','不合格数','异常说明','记录日期'],s.inspections.filter(x=>match(x.no,x.note)).map(x=>[x.no,x.good,x.bad,x.note,x.date]));if(item.includes('入库'))return table(['入库单号','生产单号','商品','仓库','计划入库','曾复核','状态','撤销理由'],(s.receipts||[]).filter(x=>match(x.id,x.no,x.sku,x.warehouse,x.status)).map(x=>[x.id,x.no,x.sku,x.warehouse,x.qty,x.posted,x.status,x.reason||'']));if(item==='成品库存流水')return table(['流水编号','生产单号','商品','仓库','库存增减','业务日期'],[...s.moves,...E.cfg(s).ledger.filter(x=>x.kind==='goods')].filter(x=>match(x.id,x.no,x.sku,x.warehouse)).map(x=>[x.id,x.no,x.sku,x.warehouse,x.qty,x.date]));return table(['单号','商品货号','加工厂','交期','工序','计划','完工','合格','不合格','已入库'],orderRows());}
+function draw(){if(serverMode&&!role){page.innerHTML='';return;}const head='<h1>'+esc(item)+'</h1>';
+ if(A.pages[item]||A.partial[item])return admDraw(A.pages[item]||A.partial[item]);
+ if(H.pages[item])return lgDraw(H.pages[item]);
+ if(G.pages[item])return gDraw(G.pages[item]);
+ if(D.pages[item])return rdDraw(D.pages[item]);
+ if(F.pages[item])return floorDraw(F.pages[item]);
+ if(L.pages[item])return linksDraw(L.pages[item]);
+ if(extraPages.has(item))return extraDraw();
+ if(group===-1){const vals=[['生产单',s.orders.length],['累计完工',s.orders.reduce((a,x)=>a+x.done,0)],['累计合格',s.orders.reduce((a,x)=>a+x.good,0)],['累计入库',s.moves.reduce((a,x)=>a+x.qty,0)]]; page.innerHTML=head+'<p class="sub">生产单 → 工序 → 质检 → 入库提交与复核 → 库存流水</p><div class="box metrics">'+vals.map(([k,v])=>'<div class="metric">'+k+'<strong>'+v+'</strong></div>').join('')+'</div><div class="top-actions"><button data-g="4" data-item="生产单">进入生产单</button><button class="light" data-g="4" data-item="质检单">进入质检单</button><button class="light" data-g="4" data-item="生产入库">进入生产入库</button></div><div class="box tiny">已登记 '+C.reduce((n,[,xs])=>n+xs.length,0)+' 个菜单入口（含版本重复项）。未实现功能明确标注，不会产生记录。</div>';return;}
+ if(!implemented.has(item)){page.innerHTML=head+'<div class="box"><span class="tag">仅登记 · 尚未实现</span><p>已纳入「'+esc(C[group][0])+'」的完整重建范围。此处没有模拟操作或假数据表。</p></div>';return;}
+ const btn=item==='生产单'?'<button data-mode="order">新建生产单</button><button class="light" data-mode="progress">登记工序</button>':item==='质检单'?'<button data-mode="inspect">登记质检</button>':item.includes('入库')?'<button data-mode="draft">新建草稿</button><button class="light" data-mode="submit">提交复核</button><button class="light" data-mode="review">复核</button><button class="light" data-mode="revoke">撤销</button>':'';
+ page.innerHTML=head+'<p class="sub">当前浏览器的演示记录</p><div class="top-actions">'+btn+'</div>'+form(mode)+'<div class="box">'+find()+'<div id="rows">'+reportTable()+'</div></div>';
+}
+document.addEventListener('click',e=>{const n=e.target.closest('button');if(!n)return;if(n.dataset.item!==undefined)show(Number(n.dataset.g),n.dataset.item); else if(n.dataset.mode!==undefined){mode=n.dataset.mode;draw();if(mode)page.querySelector('form input,form select')?.focus();}});
+document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;document.getElementById('rows').innerHTML=item==='纸样统计'&&patternStart&&patternEnd&&patternStart>patternEnd?'<p>结束日不能早于起始日。</p>':reportTable();}});
+/*TRANSPORT*/
+sessionBox();nav();draw();
+</script></html>

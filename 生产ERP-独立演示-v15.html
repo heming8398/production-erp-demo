@@ -1,0 +1,1018 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="erp-mode" content="offline"><meta name="viewport" content="width=device-width,initial-scale=1"><title>生产 ERP 工作台 · 独立演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#16253d;font:15px system-ui,sans-serif}header{background:#0f213d;color:#fff;padding:21px clamp(16px,4vw,42px);display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:21px}header span{font-size:12px;color:#c3d6ef}aside{background:#fff;border-right:1px solid #dce5f1;padding:16px;max-height:calc(100vh - 68px);overflow:auto}main{padding:clamp(13px,3vw,31px);min-width:0}.layout{display:grid;grid-template-columns:235px minmax(0,1fr)}.tag{display:inline-block;border-radius:18px;background:#eaf2ff;color:#174ec0;padding:4px 9px;font-size:12px}.notice,.box{background:white;border:1px solid #dce5f1;border-radius:12px;padding:16px;margin:0 0 14px}.notice{border-left:4px solid #e6ab3e;color:#5b400d}.nav{display:block;width:100%;text-align:left;padding:8px 9px;background:transparent;color:#243750;margin:3px 0}.nav[aria-current=true]{background:#e6efff;color:#174ec0;font-weight:700}summary{padding:8px 0;cursor:pointer;font-weight:650}button{font:inherit;border:0;border-radius:7px;padding:9px 15px;background:#255ed1;color:white;cursor:pointer}button:hover{filter:brightness(.93)}button.light{background:#dce8fb;color:#19418e}h1{font-size:26px;margin:0 0 8px}h2{font-size:17px;margin-top:0}.sub{color:#576b82;margin:0 0 16px}.metrics,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px}.metric{background:#eef4ff;border-radius:8px;padding:12px;color:#325079}.metric strong{display:block;font-size:24px;color:#183968}label{display:grid;gap:5px;font-size:13px;font-weight:600}input,select{width:100%;border:1px solid #b6c7df;border-radius:7px;padding:9px;font:inherit;min-height:42px;color:#142942;background:white}form button{margin-top:12px}.scroller{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid #e0e8f3;padding:9px;font-size:13px}th{color:#4d6382;background:#f4f7fc}#note{font-weight:650;color:#194c29;padding:0 0 8px}#note.error{color:#a32427}.top-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tiny{font-size:12px;color:#687b93}a{color:#174ec0}@media(max-width:760px){.layout{display:block}aside{max-height:190px;border:0;border-bottom:1px solid #dce5f1}header{padding:14px}header strong{font-size:17px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}}
+.ticket{border:1px solid #333;padding:12px;margin:10px;break-inside:avoid}#printout{display:none}@media print{body>*:not(#printout){display:none!important}#printout{display:block;color:black}}
+</style>
+<header><strong>生产 ERP 工作台</strong><span>独立演示 · 不连接原系统</span></header><div class="layout"><aside id="menu" aria-label="业务模块"></aside><main><div class="notice">仅使用虚构数据。菜单来自网页版功能盘点；只有标为「可试」的流程已实现。只用虚构数据；独立 HTML 保存到浏览器，通过本机服务打开才写入测试数据库。秦丝已实测单件全量入库复核和撤销；其余未单列实测的规则仅为独立演示。</div><div id="access"></div><div id="note" role="status"></div><div id="page"></div></main></div>
+<div id="printout"></div>
+<script>globalThis.erpCatalog=[["研发管理（专业版）",["商品企划","设计款管理","样衣挑款","打样需求"]],["研发管理（旗舰版）",["商品企划","企划看板","设计款管理","版单管理","IE核价表","款式进度看板","样衣借还","样衣盘点","样衣库存(新)","样衣借还(新)","样衣盘点(新)"]],["商品管理",["商品信息","成品入库","成品出库","成品调拨","成品盘点","成品库存流水"]],["物料管理",["物料信息","用料中心","物料采购","物料发货","物料采购退货","物料发料","物料领料","领料退料","物料回料","物料入库","物料出库","物料盘点","物料调拨","物料库存流水"]],["生产跟进",["生产请求单","生产计划单","生产单","生产排产","生产入库","次品返厂","生产出库","出库退货","工序外发管理","裁床编菲","质检单","次品返修","工序外发返修","外发回收记录"]],["财务对账",["供应商对账","费用结算","薪资计件","账户流水","员工代付","费用预支","费用报销"]],["报表分析",["生产明细","生产报表","生产成本报表","同款色码汇总","逾期未出统计","逾期入库统计","成品入库报表","出货分析报表","生产监控大屏","版单工序报表","外发回收报表","生产工序报表","物料调拨报表","生产采购报表","物料采购报表","物料领料报表","物料入库报表","物料出库报表","菲票统计","质检统计","纸样统计"]],["基础设置",["供应商管理","客户管理","仓库管理","单据云打印","开放平台","系统配置","系统控制","版本信息"]]];
+</script><script>(() => {
+const sample=()=>({orders:[{no:'DEMO-1001',sku:'样品款 A',factory:'演示工厂甲',due:'2026-12-20',planned:120,done:80,good:60,bad:5,stage:'整烫'},{no:'DEMO-1002',sku:'样品款 B',factory:'演示工厂乙',due:'2026-12-25',planned:90,done:0,good:0,bad:0,stage:'待排产'}],inspections:[{no:'DEMO-1001',good:60,bad:5,note:'演示：外观疵点',date:'2026-12-03'}],moves:[],receipts:[],actions:[]});
+const stock=(s,no)=>s.moves.filter(x=>x.no===no).reduce((a,x)=>a+x.qty,0);
+const integer=(n,min=0)=>String(n).trim()!==''&&Number.isSafeInteger(Number(n))&&Number(n)>=min;
+function apply(s,a){
+ if(!a.id)throw Error('缺少操作编号');if(s.actions.includes(a.id))return s;
+ const next=JSON.parse(JSON.stringify(s));next.receipts ||= [];const doc=next.receipts.find(x=>x.id===a.ref);const order=next.orders.find(x=>x.no===a.no);
+ switch(a.kind){
+ case 'order':
+  if(order||!a.no?.trim()||!a.sku?.trim()||!a.factory?.trim()||!a.due||!integer(a.qty,1))throw Error('请填写唯一单号、款号、加工厂、交期和有效计划数量');
+  next.orders.push({no:a.no,sku:a.sku,factory:a.factory,due:a.due,planned:Number(a.qty),done:0,good:0,bad:0,stage:'待排产'});break;
+ case 'progress':
+  if(!order||!a.stage?.trim()||!integer(a.qty)||Number(a.qty)<order.done||Number(a.qty)>order.planned)throw Error('累计完工数不能减少或超过计划数量');
+  order.done=Number(a.qty);order.stage=a.stage;break;
+ case 'inspect':
+  if(!order||!integer(a.good)||!integer(a.bad)||Number(a.good)+Number(a.bad)<1||order.good+order.bad+Number(a.good)+Number(a.bad)>order.done)throw Error('本次检验数量不能超过未检的完工数');
+  if(Number(a.bad)>0&&!a.note?.trim())throw Error('有不合格品时请注明异常');
+  order.good+=Number(a.good);order.bad+=Number(a.bad);
+  next.inspections.push({id:'QA-'+a.id,no:a.no,good:Number(a.good),bad:Number(a.bad),note:a.note,date:a.date});break;
+ case 'draft':
+  if(!order||!a.warehouse?.trim()||!integer(a.qty,1))throw Error('请选择生产单、仓库和有效数量');
+  next.receipts.push({id:'RK-'+a.id,no:a.no,sku:order.sku,warehouse:a.warehouse,qty:Number(a.qty),posted:0,status:'草稿',date:a.date});break;
+ case 'submit':
+  if(!doc||doc.status!=='草稿')throw Error('只有草稿可以提交');
+  doc.status='待复核';break;
+ case 'review':{
+  if(!doc||!['待复核','部分复核'].includes(doc.status))throw Error('此状态不能复核');
+  const o=next.orders.find(x=>x.no===doc.no);
+  if(!integer(a.qty,1)||doc.posted+Number(a.qty)>doc.qty||stock(next,doc.no)+Number(a.qty)>o.good)throw Error('复核数量不能超过单据余量或剩余合格数');
+  next.moves.push({id:'RK-'+a.id,ref:doc.id,no:doc.no,sku:doc.sku,warehouse:doc.warehouse,qty:Number(a.qty),date:a.date});
+  doc.posted+=Number(a.qty);doc.status=doc.posted===doc.qty?'已复核':'部分复核';break;
+ }
+ case 'revoke':
+  if(!doc||doc.status==='撤销')throw Error('单据已撤销或不存在');
+  if(!a.note?.trim())throw Error('请填写撤销理由');
+  if(doc.posted&&globalThis.erpLogistics&&globalThis.erpLogistics.batchAvailable(next,doc.no,doc.warehouse)<doc.posted)throw Error('仍有成品出库或库存不足，不能直接撤销此入库');
+  if(doc.posted&&globalThis.erpExtra && globalThis.erpExtra.sum(next,'goods',doc.sku,doc.warehouse)<doc.posted)throw Error('库存已被使用，不能直接撤销此入库');
+  if(doc.posted)next.moves.push({id:'CX-'+a.id,ref:doc.id,no:doc.no,sku:doc.sku,warehouse:doc.warehouse,qty:-doc.posted,date:a.date});
+  doc.status='撤销';doc.reason=a.note;break;
+ case 'receive':
+  if(!order||!a.warehouse?.trim()||!integer(a.qty,1)||stock(next,a.no)+Number(a.qty)>order.good)throw Error('入库数量不能超过剩余合格数量');
+  next.moves.push({id:'RK-'+a.id,no:a.no,sku:order.sku,warehouse:a.warehouse,qty:Number(a.qty),date:a.date});break;
+ default:throw Error('不支持此操作');
+ }
+ next.actions.push(a.id);
+ return next;
+}
+globalThis.erpModel={sample,apply,stock};
+})();
+</script><script>(() => {
+const masterPages={'商品信息':'goods','物料信息':'material','仓库管理':'warehouse','供应商管理':'supplier','客户管理':'customer','设计款管理':'design','版单管理':'pattern'};
+const flowPages={'成品出库':'finishedout','成品调拨':'finishedmove','成品盘点':'finishedcount','物料采购':'po','物料入库':'materialin','物料出库':'materialout','物料调拨':'materialmove','物料盘点':'materialcount','物料领料':'materialissue','领料退料':'materialreturn','物料采购退货':'supplierreturn','生产计划单':'plan','生产排产':'schedule'};
+const reportPages=new Set(['物料库存流水','成品入库报表','物料入库报表','物料出库报表','物料调拨报表','物料采购报表','物料领料报表','质检统计','生产明细','生产报表']);
+const dict={goods:'商品',material:'物料',warehouse:'仓库',supplier:'供应商',customer:'客户',design:'设计款',pattern:'版单'};
+const defs={
+ finishedout:{kind:'goods',dir:-1},finishedmove:{kind:'goods',dir:'transfer'},finishedcount:{kind:'goods',dir:'count'},
+ materialin:{kind:'material',dir:1,po:true},materialout:{kind:'material',dir:-1},materialmove:{kind:'material',dir:'transfer'},materialcount:{kind:'material',dir:'count'},
+ materialissue:{kind:'material',dir:-1,order:true},materialreturn:{kind:'material',dir:1,issue:true},supplierreturn:{kind:'material',dir:-1,receive:true}
+};
+const cfg=(s)=>s.ext || {masters:{
+ goods:[{code:'样品款 A',name:'样品款 A',unit:'件'},{code:'样品款 B',name:'样品款 B',unit:'件'}],
+ material:[{code:'M-001',name:'演示主面料',unit:'米'}],warehouse:[{code:'原料仓',name:'原料仓'},{code:'成品仓',name:'成品仓'},{code:'试验仓',name:'试验仓'}],supplier:[{code:'S-001',name:'演示供应商'}],customer:[],design:[],pattern:[]
+ },activity:[],ledger:[]};
+const int=(n,min)=>String(n??'').trim()!==''&&Number.isSafeInteger(Number(n))&&Number(n)>=min&&Number(n)<=1000000000;
+const sum=(s,kind,sku,warehouse)=>{
+ const ops=cfg(s).ledger.filter(x=>x.kind===kind&&x.sku===sku&&x.warehouse===warehouse);
+ const src=kind==='goods'?(s.moves||[]).filter(x=>x.sku===sku&&x.warehouse===warehouse):[];
+ return [...ops,...src].reduce((t,x)=>t+x.qty,0);
+};
+const master=(s,kind,code)=>cfg(s).masters[kind]?.find(x=>x.code===code);
+const records=(s,type)=>cfg(s).activity.filter(x=>x.type===type);
+function update(s,a){
+ if(!a.id)throw Error('缺少操作编号');
+ if(s.actions.includes(a.id))return s;
+ const next=JSON.parse(JSON.stringify(s));next.ext=cfg(next);const e=next.ext;
+ if(a.kind==='master'){
+  if(!dict[a.type]||!a.code?.trim()||!a.name?.trim()||master(next,a.type,a.code))throw Error('编码与名称必填，且编码不能重复');
+  if(a.type==='pattern'&&!master(next,'design',a.ref))throw Error('版单必须关联设计款');
+  e.masters[a.type].push({code:a.code,name:a.name,unit:a.unit||'',ref:a.ref||'',note:a.note||''});
+ }else {
+  const t=a.type,d=defs[t],n=Number(a.qty);
+  const rec={id:'DOC-'+a.id,type:t,date:a.date,sku:a.sku||'',warehouse:a.warehouse||'',to:a.to||'',qty:n,ref:a.ref||'',note:a.note||'',due:a.due||'',owner:a.owner||''};
+  if(!Object.values(flowPages).includes(t))throw Error('此单据类型不可用');
+  if(!int(a.qty,d?.dir==='count'?0:1))throw Error('请输入有效的整数数量');
+  if(d){
+   if(!master(next,d.kind,a.sku)||(!master(next,'warehouse',a.warehouse)&&!next.moves.some(x=>x.warehouse===a.warehouse)))throw Error('请先维护商品/物料和仓库');
+   if(d.order&&!next.orders.some(x=>x.no===a.ref))throw Error('领料必须关联生产单');
+   if(d.issue){
+    const issue=e.activity.find(x=>x.id===a.ref&&x.type==='materialissue');
+    if(!issue||issue.sku!==a.sku||issue.warehouse!==a.warehouse||records(next,'materialreturn').filter(x=>x.ref===issue.id).reduce((t,x)=>t+x.qty,0)+n>issue.qty)throw Error('退料必须关联同仓同物料的领料单且不超过已领量');
+   }
+   if(d.receive){
+    const r=e.activity.find(x=>x.id===a.ref&&x.type==='materialin');
+    if(!r||r.sku!==a.sku||r.warehouse!==a.warehouse||records(next,'supplierreturn').filter(x=>x.ref===r.id).reduce((t,x)=>t+x.qty,0)+n>r.qty)throw Error('采购退货必须关联同仓同物料的入库单且不超过原入库量');
+   }
+   if(d.po&&a.ref){
+    const po=e.activity.find(x=>x.id===a.ref&&x.type==='po');
+    if(!po||po.sku!==a.sku||records(next,'materialin').filter(x=>x.ref===po.id).reduce((t,x)=>t+x.qty,0)+n>po.qty)throw Error('关联采购入库不能超过采购剩余数量');
+   }
+   const before=sum(next,d.kind,a.sku,a.warehouse);
+   const add=(w,q)=>{if(q)e.ledger.push({id:rec.id,type:t,kind:d.kind,sku:a.sku,warehouse:w,qty:q,date:a.date});};
+   if(d.dir==='transfer'){
+    if(!master(next,'warehouse',a.to)||a.to===a.warehouse)throw Error('请选择不同的目标仓库');
+    if(n>before)throw Error('库存不足，不能调拨');
+    add(a.warehouse,-n);add(a.to,n);
+   }else{
+    const delta=d.dir==='count'?n-before:n*d.dir;
+    if(before+delta<0)throw Error('库存不足，不能出库');
+    if(d.dir==='count'){if(!a.note)throw Error('盘点必须填写差异说明');rec.before=before;}
+    add(a.warehouse,delta);
+   }
+  }else if(t==='po'){
+   if(a.production&&!next.orders.some(x=>x.no===a.production))throw Error('关联生产单不存在');
+   rec.production=a.production||'';
+   if(!master(next,'material',a.sku)||!master(next,'supplier',a.ref))throw Error('选择物料和供应商');
+  }else if(t==='plan'){
+   if(!master(next,'goods',a.sku)||!a.due||!a.owner)throw Error('选择计划商品，填写负责人和日期');
+  }else if(t==='schedule'){
+   let order=next.orders.find(x=>x.no===a.ref);
+   if(!order||!a.due||!a.owner||order.planned<n)throw Error('排产必须关联生产单及排期，数量不得超计划');
+   if(records(next,'schedule').filter(x=>x.ref===a.ref).reduce((t,x)=>t+x.qty,0)+n>order.planned)throw Error('累计排产数量不能超过计划');
+   rec.sku=order.sku;
+  }
+  e.activity.push(rec);
+ }
+ next.actions.push(a.id);return next;
+}
+globalThis.erpExtra={masterPages,flowPages,reportPages,dict,defs,cfg,sum,master,update};
+})();
+</script><script>(() => {
+const pages={'用料中心':'bom','工序外发管理':'outsource','外发回收记录':'recovery','供应商对账':'reconcile','薪资计件':'piece','外发回收报表':'outreport','生产成本报表':'costreport'};
+const kinds=new Set(['bom','outsource','recovery','reconcile','piece']);
+const E=globalThis.erpExtra;
+const store=s=>s.links||{bom:[],outsource:[],recovery:[],reconcile:[],piece:[]};
+const int=(x,min=1,max=100000000)=>typeof x!=='boolean'&&/^\d+$/.test(String(x??''))&&Number.isSafeInteger(Number(x))&&Number(x)>=min&&Number(x)<=max;
+const n=x=>Number(x);
+const moneyProduct=(a,b)=>{const x=a*b;if(!Number.isSafeInteger(x))throw Error('金额超出演示可记录范围');return x;};
+const total=(rows,key)=>rows.reduce((t,x)=>t+x[key],0);
+function update(s,a){
+ if(!a.id||!kinds.has(a.kind))throw Error('缺少操作编号或业务类型');
+ if(s.actions.includes(a.id))return s;
+ const next=JSON.parse(JSON.stringify(s));next.links=store(next);const p=next.links;
+ let record={id:'LINK-'+a.id,date:a.date,note:a.note||''};
+ if(a.kind==='bom'){
+  if(!E.master(s,'goods',a.sku)||!E.master(s,'material',a.material)||!int(a.milli,1,1000000)||!int(a.waste,0,10000))throw Error('选择商品与物料，并填写有效用量和损耗');
+  if(E.master(s,'material',a.material).unit!=='米')throw Error('此演示的 BOM 用量只支持单位为米的物料');
+  if(p.bom.some(x=>x.sku===a.sku&&x.material===a.material))throw Error('同一商品的同一物料已存在用量记录');
+  Object.assign(record,{sku:a.sku,material:a.material,milli:n(a.milli),waste:n(a.waste)});
+ }else if(a.kind==='outsource'){
+  const o=s.orders.find(x=>x.no===a.no);
+  if(!o||!E.master(s,'supplier',a.supplier)||!a.stage||!int(a.qty)||!int(a.cents,0,100000000))throw Error('选择生产单与演示供应商，并填写工序、外发数和单价');
+  if(total(p.outsource.filter(x=>x.no===a.no&&x.stage===a.stage),'qty')+n(a.qty)>o.planned)throw Error('同一工序累计外发不得超过生产单计划数');
+  Object.assign(record,{no:a.no,sku:o.sku,stage:a.stage,supplier:a.supplier,qty:n(a.qty),cents:n(a.cents)});
+ }else if(a.kind==='recovery'){
+  const d=p.outsource.find(x=>x.id===a.ref);
+  if(!d||!int(a.good,0)||!int(a.bad,0)||n(a.good)+n(a.bad)===0||(n(a.bad)>0&&!a.note))throw Error('选择外发单，填写回收数量；有不合格品须写明原因');
+  const rr=p.recovery.filter(x=>x.ref===d.id);
+  if(total(rr,'good')+total(rr,'bad')+n(a.good)+n(a.bad)>d.qty)throw Error('累计回收数不得超过外发数');
+  Object.assign(record,{ref:d.id,no:d.no,stage:d.stage,sku:d.sku,supplier:d.supplier,good:n(a.good),bad:n(a.bad),cents:d.cents});
+ }else if(a.kind==='reconcile'){
+  const r=p.recovery.find(x=>x.id===a.ref);
+  if(!r||r.good<1||p.reconcile.some(x=>x.ref===a.ref))throw Error('必须关联尚未对账且有合格数的回收记录');
+  Object.assign(record,{ref:r.id,no:r.no,supplier:r.supplier,qty:r.good,cents:moneyProduct(r.good,r.cents),status:'对账草稿'});
+ }else{
+  const o=s.orders.find(x=>x.no===a.no);
+  if(!o||!a.worker||!a.stage||!int(a.qty)||!int(a.cents,0,100000000))throw Error('请选择生产单并填写演示工号、工序、件数和单价');
+  if(total(p.piece.filter(x=>x.no===a.no&&x.stage===a.stage),'qty')+n(a.qty)>o.good)throw Error('同工序累计计件量不得超过该单已验合格量');
+  Object.assign(record,{no:o.no,stage:a.stage,worker:a.worker,qty:n(a.qty),cents:n(a.cents),amount:moneyProduct(n(a.qty),n(a.cents)),status:'计件草稿'});
+ }
+ p[a.kind].push(record);next.actions.push(a.id);return next;
+}
+function materialRequirement(s,b){
+ const pol=s.orders.filter(x=>x.sku===b.sku).reduce((n,x)=>n+x.planned,0);
+ return {planned:pol,need:b.milli*pol*(10000+b.waste)/10000000};
+}
+globalThis.erpLinks={pages,kinds,store,update,materialRequirement};
+})();
+</script><script>(() => {
+const pages={'裁床编菲':'cut','菲票统计':'tickets','生产工序报表':'opreport','次品返修':'repair','工序外发返修':'outrepair'};
+const kinds=new Set(['cut','report','repairOpen','repairCheck']);
+const store=s=>s.floor||{cuts:[],tickets:[],reports:[],repairs:[],checks:[]};
+const Q=globalThis.erpLinks;
+const sum=(xs,key)=>xs.reduce((n,x)=>n+x[key],0);
+const int=(v,min=0,max=1e8)=>/^\d+$/.test(String(v??''))&&Number.isSafeInteger(Number(v))&&Number(v)>=min&&Number(v)<=max;
+const inspections=s=>s.inspections.map((x,i)=>({...x,id:x.id||'LEGACY-QA-'+(i+1)}));
+function source(s,kind,ref){return kind==='internal'?inspections(s).find(x=>x.id===ref):Q.store(s).recovery.find(x=>x.id===ref);}
+function repairStats(s,id){
+ const t=store(s);
+ const rec=t.repairs.find(x=>x.id===id);
+ const checks=t.checks.filter(x=>x.ref===id);
+ const pass=sum(checks,'good'),fail=sum(checks,'bad');
+ return rec?{pass,fail,left:rec.qty-pass-fail}:null;
+}
+function update(s,a){
+ if(!a.id||!kinds.has(a.kind))throw Error('无有效动作编号');
+ if(s.actions.includes(a.id))return s;
+ const next=JSON.parse(JSON.stringify(s));next.floor=store(next);const t=next.floor;
+ const common={id:'SF-'+a.id,date:a.date,note:a.note||''};
+ if(a.kind==='cut'){
+  const o=next.orders.find(o=>o.no===a.no);
+  if(!o||!a.bed?.trim()||!a.color?.trim()||!a.size?.trim()||!int(a.qty,1)||!int(a.bundle,1))throw Error('裁床必须关联生产单，并填写床次、颜色、尺码和数量');
+  if(t.cuts.some(c=>c.no===o.no&&c.bed===a.bed&&c.color===a.color&&c.size===a.size))throw Error('同一床次、颜色和尺码已编菲');
+  if(sum(t.cuts.filter(c=>c.no===o.no),'qty')+Number(a.qty)>o.planned)throw Error('累计编菲数不能超过生产计划数');
+  if(Math.ceil(Number(a.qty)/Number(a.bundle))>300)throw Error('每次最多生成 300 张菲票');
+  const c={...common,no:o.no,sku:o.sku,bed:a.bed,color:a.color,size:a.size,qty:Number(a.qty),bundle:Number(a.bundle)};
+  t.cuts.push(c);
+  for(let left=c.qty,index=1;left>0;index++){const qty=Math.min(left,c.bundle);t.tickets.push({id:c.id+'-'+String(index).padStart(3,'0'),cut:c.id,no:c.no,sku:c.sku,bed:c.bed,color:c.color,size:c.size,qty,date:a.date});left-=qty;}
+ }else if(a.kind==='report'){
+  const tk=t.tickets.find(x=>x.id===a.ref);
+  if(!tk||!a.stage?.trim()||!a.worker?.trim()||!int(a.qty,1))throw Error('报工须关联菲票，填写工序、演示工号及件数');
+  if(sum(t.reports.filter(x=>x.ref===tk.id&&x.stage===a.stage),'qty')+Number(a.qty)>tk.qty)throw Error('同一菲票同一工序累计不能超过该票数量');
+  t.reports.push({...common,ref:tk.id,no:tk.no,stage:a.stage,worker:a.worker,qty:Number(a.qty)});
+ }else if(a.kind==='repairOpen'){
+  const origin=a.origin;
+  if(!['internal','outsourced'].includes(origin)||!int(a.qty,1)||!a.note?.trim())throw Error('返修单需填写来源、数量和原因');
+  const src=source(next,origin,a.ref);
+  if(!src||sum(t.repairs.filter(x=>x.origin===origin&&x.source===a.ref),'qty')+Number(a.qty)>src.bad)throw Error('返修登记量不能超过来源的不合格余量');
+  t.repairs.push({...common,origin,source:src.id,no:src.no,qty:Number(a.qty)});
+ }else{
+  const r=t.repairs.find(x=>x.id===a.ref);
+  if(!r||r.origin!==a.origin||!int(a.good)||!int(a.bad)||Number(a.good)+Number(a.bad)<1||Number(a.good)+Number(a.bad)>repairStats(next,r.id).left||(Number(a.bad)>0&&!a.note?.trim()))throw Error('复检数量须为有效整数，不得超过待检量；仍不合格时须说明');
+  const o=next.orders.find(x=>x.no===r.no);
+  if(r.origin==='internal'){
+   if(!o||Number(a.good)>o.bad)throw Error('生产单没有足够的不合格数可转回');
+   o.good+=Number(a.good);o.bad-=Number(a.good);
+  }
+  t.checks.push({...common,origin:r.origin,ref:r.id,no:r.no,good:Number(a.good),bad:Number(a.bad)});
+ }
+ next.actions.push(a.id);return next;
+}
+globalThis.erpFloor={pages,kinds,store,inspections,repairStats,update};
+})();
+</script><script>(() => {
+const pages={'商品企划':'plan','企划看板':'board','设计款管理':'design','版单管理':'pattern','款式进度看板':'progress','打样需求':'request','样衣挑款':'pick','样衣借还':'loan','样衣借还(新)':'loan','样衣盘点':'count','样衣盘点(新)':'count','样衣库存(新)':'stock','版单工序报表':'report'};
+const kinds=new Set(['rdPlan','rdDesign','rdPattern','rdStep','rdSubmit','rdDecide','rdRequest','rdSample','rdPick','rdLoan','rdReturn','rdCount']);
+const E=globalThis.erpExtra;
+const store=s=>s.research||{plans:[],requests:[],samples:[],loans:[],counts:[],history:[]};
+const required=x=>typeof x==='string'&&x.trim()!=='';
+const positive=x=>/^\d+$/.test(String(x??''))&&Number.isSafeInteger(Number(x))&&Number(x)>0&&Number(x)<=100000;
+const date=x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x||''))return false;const n=new Date(x+'T00:00:00Z');return Number.isFinite(+n)&&n.toISOString().slice(0,10)===x;};
+const steps=['打版','样衣制作','审版准备'];
+function change(s,a){
+ if(!a.id||!kinds.has(a.kind))throw Error('缺少操作编号或未知动作');
+ if(s.actions.includes(a.id))return s;
+ const next=JSON.parse(JSON.stringify(s));next.ext=E.cfg(next);next.research=store(next);
+ const d=next.research, masters=next.ext.masters;
+ const document={id:'RD-'+a.id,date:a.date,note:a.note||''};
+ let subject=a.ref||a.code;
+ switch(a.kind){
+ case 'rdPlan':
+  if(!required(a.code)||!required(a.name)||!required(a.season)||!required(a.owner)||!date(a.due)||d.plans.some(x=>x.code===a.code))throw Error('企划编号须唯一，并填写名称、季节、负责人和日期');
+  d.plans.push({...document,code:a.code,name:a.name,season:a.season,owner:a.owner,due:a.due});break;
+ case 'rdDesign':
+  if(!required(a.code)||!required(a.name)||!d.plans.some(x=>x.code===a.ref)||masters.design.some(x=>x.code===a.code))throw Error('设计款须关联企划，款号须唯一');
+  masters.design.push({code:a.code,name:a.name,plan:a.ref,note:a.note||''});break;
+ case 'rdPattern':
+  if(!required(a.code)||!required(a.name)||!masters.design.some(x=>x.code===a.ref)||masters.pattern.some(x=>x.code===a.code))throw Error('版单须关联设计款，版单号须唯一');
+  masters.pattern.push({code:a.code,name:a.name,ref:a.ref,step:0,status:'草稿',revision:1,note:a.note||''});break;
+ case 'rdStep': {
+  const p=masters.pattern.find(x=>x.code===a.ref&&x.status==='草稿');
+  if(!p||p.step===undefined||p.step>=steps.length||a.stage!==steps[p.step])throw Error('只能按顺序推进草稿版单的下一节点');
+  p.step++;break;
+ }
+ case 'rdSubmit': {
+  const p=masters.pattern.find(x=>x.code===a.ref);
+  if(!p||p.step!==steps.length||!(p.status==='草稿'||p.status==='退回'))throw Error('完成全部节点的草稿或退回版单才可提交审批');
+  if(p.status==='退回'){if(!required(a.note))throw Error('退回后重新提交须说明修订内容');p.revision++;}
+  p.status='待审批';break;
+ }
+ case 'rdDecide':{
+  const p=masters.pattern.find(x=>x.code===a.ref);
+  if(!p||p.status!=='待审批'||!['批准','退回'].includes(a.decision)||(a.decision==='退回'&&!required(a.note)))throw Error('只能审批待审批版单，退回必须填写原因');
+  p.status=a.decision==='批准'?'已批准':'退回';break;
+ }
+ case 'rdRequest':
+  if(!masters.pattern.some(x=>x.code===a.ref)||!positive(a.qty)||!date(a.due)||!required(a.owner))throw Error('打样需求须填版单、数量、交期和负责人');
+  d.requests.push({...document,pattern:a.ref,qty:Number(a.qty),due:a.due,owner:a.owner});subject=document.id;break;
+ case 'rdSample':{
+  const r=d.requests.find(x=>x.id===a.ref);
+  if(!r||!required(a.code)||!required(a.color)||!required(a.size)||!required(a.location)||d.samples.some(x=>x.code===a.code))throw Error('样衣须关联打样需求，并使用唯一标签、颜色、尺码和位置');
+  const p=masters.pattern.find(x=>x.code===r.pattern);
+  if(p?.status!=='已批准')throw Error('版单未批准，不能登记样衣入库');
+  if(d.samples.filter(x=>x.request===r.id).length>=r.qty)throw Error('本需求样衣已全部登记');
+  d.samples.push({...document,code:a.code,design:p.ref,pattern:p.code,request:r.id,color:a.color,size:a.size,location:a.location,status:'在库',picked:false});break;
+ }
+ case 'rdPick':{
+  const x=d.samples.find(x=>x.code===a.ref);
+  if(!x||x.status!=='在库'||x.picked)throw Error('只有未挑中的在库样衣可以挑款');
+  x.picked=true;break;
+ }
+ case 'rdLoan':{
+  const x=d.samples.find(x=>x.code===a.ref);
+  if(!x||x.status!=='在库'||!required(a.borrower)||!date(a.due)||a.due<a.date)throw Error('只有在库样衣可出借，并填写借用人和有效归还日期');
+  d.loans.push({...document,sample:x.code,borrower:a.borrower,due:a.due,status:'借出'});x.status='借出';subject=x.code;break;
+ }
+ case 'rdReturn':{
+  const l=d.loans.find(x=>x.id===a.ref);
+  if(!l||l.status!=='借出'||!['完好','破损'].includes(a.condition)||(a.condition==='破损'&&!required(a.note)))throw Error('只可归还已借出样衣；破损请注明原因');
+  const x=d.samples.find(s=>s.code===l.sample);
+  if(!x||x.status!=='借出')throw Error('样衣状态与借出单不一致');
+  x.status=a.condition==='破损'?'隔离':'在库';l.status='已归还';l.returnDate=a.date;l.condition=a.condition;subject=x.code;break;
+ }
+ case 'rdCount':{
+  const x=d.samples.find(x=>x.code===a.ref);
+  if(!x||x.status==='借出'||!['在库','缺失'].includes(a.condition)||!required(a.note))throw Error('借出样衣不可盘点；请填写盘点结果和说明');
+  const prev=x.status;
+  if(a.condition==='缺失'){
+   if(x.status==='缺失')throw Error('样衣已登记缺失');
+   x.beforeMissing=x.status;x.status='缺失';
+  }else if(x.status==='缺失'){x.status=x.beforeMissing||'在库';delete x.beforeMissing;}
+  d.counts.push({...document,sample:x.code,previous:prev,result:x.status});break;
+ }
+ }
+ d.history.push({...document,kind:a.kind,subject,stage:a.stage||'',decision:a.decision||''});next.actions.push(a.id);return next;
+}
+globalThis.erpResearch={pages,kinds,store,steps,change};
+})();
+</script><script>(() => {
+const pages={'供应商对账':'vendor','费用结算':'settlement','账户流水':'ledger','费用预支':'advance','费用报销':'expense','员工代付':'staffpaid'};
+const kinds=new Set(['finSubmit','finDecision','finSettle','finReverse','finAdvance','finExpense','finStaffPaid','finRefund']);
+const E=globalThis.erpExtra, L=globalThis.erpLinks;
+const db=s=>s.financeLedger||{documents:[],entries:[],history:[]};
+const required=x=>typeof x==='string'&&x.trim()!=='';
+const positive=x=>/^\d+$/.test(String(x??''))&&Number.isSafeInteger(Number(x))&&Number(x)>0&&Number(x)<=1000000000;
+const all=(s)=>[...L.store(s).reconcile.map(x=>({id:x.id,type:'vendor',party:x.supplier,no:x.no,amount:x.cents,source:x.ref,state:'草稿'})),...db(s).documents];
+const carry=(s,d)=>db(s).history.filter(x=>x.ref===d.id&&['提交','批准','退回'].includes(x.action)).at(-1)?.action;
+const state=(s,d)=>({'提交':'待审批','批准':'已批准','退回':'退回'}[carry(s,d)]||'草稿');
+const entries=(s,type,id)=>db(s).entries.filter(x=>x.type===type&&x.ref===id).reduce((n,x)=>n+x.cents,0);
+const total=(s,id)=>entries(s,'现金核销',id);
+const offset=(s,d)=>d.advance?entries(s,'预支抵扣',d.id):0;
+function remaining(s,id){
+ const d=all(s).find(x=>x.id===id);
+ if(!d||d.type!=='advance')return 0;
+ return total(s,id)-entries(s,'预支退回',id)-db(s).entries.filter(x=>x.type==='预支抵扣'&&x.advance===id).reduce((n,x)=>n+x.cents,0);
+}
+function budget(s,d){
+ return d.amount-total(s,d.id)-offset(s,d);
+}
+function status(s,d){
+ const a=state(s,d);if(a!=='已批准')return a;
+ if(d.type==='advance')return total(s,d.id)===0?'待登记预支':remaining(s,d.id)===0?'已结清':budget(s,d)===0?'已预支':'部分预支';
+ return budget(s,d)===0?'已核销':total(s,d.id)>0||offset(s,d)>0?'部分核销':'待核销';
+}
+function apply(s,a){
+ if(!a.id||!kinds.has(a.kind))throw Error('缺少操作编号或未知财务动作');
+ if(s.actions.includes(a.id))return s;
+ const next=JSON.parse(JSON.stringify(s));next.financeLedger=db(next);const f=next.financeLedger;
+ const d=all(next).find(x=>x.id===a.ref);
+ const record={id:'FIN-'+a.id,date:a.date,note:a.note||''};
+ const log=(action,ref)=>f.history.push({...record,action,ref});
+ const post=(type,ref,cents,more={})=>f.entries.push({...record,id:record.id+':'+type,type,ref,cents,...more});
+ switch(a.kind){
+ case 'finAdvance':
+ case 'finExpense':
+ case 'finStaffPaid':{
+  const type={finAdvance:'advance',finExpense:'expense',finStaffPaid:'staffpaid'}[a.kind];
+  if(!required(a.party)||!positive(a.cents)||!required(a.memo)||!required(a.proof))throw Error('填写虚构经办人、金额、用途与凭证编号');
+  if(f.documents.some(x=>x.proof===a.proof&&(type==='advance'?x.type==='advance':x.type!=='advance')))throw Error('同类别凭证编号已使用');
+  let advance='';
+  if(type==='expense'&&a.ref){
+   if(!d||d.type!=='advance'||d.party!==a.party||state(next,d)!=='已批准'||total(next,d.id)<=0)throw Error('只能关联同一经办人已登记的预支单');
+   advance=d.id;
+  }
+  f.documents.push({...record,type,party:a.party,amount:Number(a.cents),memo:a.memo,proof:a.proof,advance});log('草稿',record.id);break;
+ }
+ case 'finSubmit':
+  if(!d||!['草稿','退回'].includes(state(next,d))||(state(next,d)==='退回'&&!required(a.note)))throw Error('仅草稿或退回单可提交；退回后须注明原因');
+  log('提交',d.id);break;
+ case 'finDecision':{
+  if(!d||state(next,d)!=='待审批'||!['批准','退回'].includes(a.decision)||(a.decision==='退回'&&!required(a.note)))throw Error('仅待审批单可处理，退回须说明理由');
+  if(a.decision==='批准'&&d.advance){
+   const available=remaining(next,d.advance);
+   if(available<0)throw Error('关联预支余额异常');
+   const applied=Math.min(available,d.amount);
+   if(applied>0)post('预支抵扣',d.id,applied,{advance:d.advance});
+  }
+  log(a.decision,d.id);break;
+ }
+ case 'finSettle':{
+  if(!d||state(next,d)!=='已批准'||!positive(a.cents)||Number(a.cents)>budget(next,d)||!required(a.proof))throw Error('仅已批准单据可核销，金额不得超过余额，必须填写虚构凭证号');
+  if(f.entries.some(x=>x.type==='现金核销'&&!x.reverses&&x.proof===a.proof))throw Error('此凭证已用于核销');
+  post('现金核销',d.id,Number(a.cents),{proof:a.proof});log('模拟核销',d.id);break;
+ }
+ case 'finRefund':
+  if(!d||d.type!=='advance'||state(next,d)!=='已批准'||!positive(a.cents)||Number(a.cents)>remaining(next,d.id)||!required(a.proof))throw Error('归还额不得超过剩余预支，且须填写虚构凭证号');
+  if(f.entries.some(x=>x.type==='预支退回'&&!x.reverses&&x.proof===a.proof))throw Error('此归还凭证已使用');
+  post('预支退回',d.id,Number(a.cents),{proof:a.proof});log('预支退回',d.id);break;
+ case 'finReverse':{
+  const t=f.entries.find(x=>x.id===a.ref);
+  if(!t||t.reverses||!['现金核销','预支退回'].includes(t.type)||f.entries.some(x=>x.reverses===t.id)||!required(a.note))throw Error('仅可冲销未冲销的原核销或归还记录，并填写原因');
+  const r=all(next).find(x=>x.id===t.ref);
+  if(!r)throw Error('找不到来源单据');
+  if(t.type==='现金核销'&&r.type==='advance'&&remaining(next,r.id)<t.cents)throw Error('此预支已用于抵扣或归还，不能直接冲销该笔');
+  post(t.type,r.id,-t.cents,{reverses:t.id,proof:t.proof});log('冲销',r.id);break;
+ }
+ }
+ next.actions.push(a.id);return next;
+}
+globalThis.erpLedger={pages,kinds,db,all,state,status,remaining,budget,total,offset,apply};
+})();
+</script><script>(() => {
+const pages={'生产请求单':'request','生产出库':'ship','出库退货':'return','次品返厂':'defect','物料发货':'notice','物料发料':'issue','物料回料':'recall','同款色码汇总':'variants','逾期未出统计':'lateship','逾期入库统计':'latein','出货分析报表':'analysis','生产监控大屏':'dashboard','生产采购报表':'prodpo'};
+const kinds=new Set(['lgRequest','lgConvert','lgShip','lgReturn','lgDefect','lgNotice','lgConfirm','lgIssue','lgRecall']);
+const M=globalThis.erpModel,E=globalThis.erpExtra,F=globalThis.erpFloor;
+const store=s=>s.logistics||{requests:[],shipments:[],returns:[],defects:[],notices:[],issues:[],recalls:[]};
+const str=x=>typeof x==='string'&&x.trim().length>0;
+const int=(x,min=1)=>/^\d+$/.test(String(x??''))&&Number.isSafeInteger(Number(x))&&Number(x)>=min&&Number(x)<=1e8;
+const sum=(xs,k)=>xs.reduce((t,x)=>t+(x[k]||0),0);
+const iso=x=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(x||''))return false;const d=new Date(x+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===x;};
+const warehouse=(s,w)=>E.master(s,'warehouse',w)||s.moves.some(x=>x.warehouse===w);
+const shipped=(s,no,w)=>{
+ const d=store(s),xs=d.shipments.filter(x=>x.no===no&&(!w||x.warehouse===w)),ids=new Set(xs.map(x=>x.id));
+ return sum(xs,'qty')-sum(d.returns.filter(x=>ids.has(x.ref)),'good');
+};
+const batchAvailable=(s,no,w)=>{
+ const o=s.orders.find(x=>x.no===no);
+ return o?Math.max(0,Math.min(sum(s.moves.filter(x=>x.no===no&&x.warehouse===w),'qty')-shipped(s,no,w),E.sum(s,'goods',o.sku,w))):0;
+};
+function apply(s,a){
+ if(!a.id||!kinds.has(a.kind))throw Error('缺少单据操作编号');
+ if(s.actions.includes(a.id))return s;
+ let next=JSON.parse(JSON.stringify(s));next.ext=E.cfg(next);next.logistics=store(next);
+ const d=next.logistics;
+ const c={id:'LG-'+a.id,date:a.date,note:a.note||''};
+ const qty=Number(a.qty);
+ const move=(type,kind,sku,w,n)=>next.ext.ledger.push({id:c.id,type,kind,sku,warehouse:w,qty:n,date:a.date});
+ switch(a.kind){
+ case 'lgRequest':
+  if(!E.master(next,'goods',a.sku)||!int(a.qty)||!iso(a.due)||!str(a.owner))throw Error('请选择商品，填写有效需求数量、交期和申请人');
+  d.requests.push({...c,sku:a.sku,qty,due:a.due,owner:a.owner,status:'待转生产单'});break;
+ case 'lgConvert':{
+  const q=d.requests.find(x=>x.id===a.ref);
+  if(!q||q.status!=='待转生产单'||!str(a.no)||!str(a.factory))throw Error('仅未转单的生产请求可转换');
+  next=M.apply(next,{kind:'order',id:a.id+':order',no:a.no,sku:q.sku,qty:q.qty,due:q.due,factory:a.factory});
+  const x=next.logistics.requests.find(i=>i.id===a.ref);
+  x.no=a.no;x.status='已转生产单';break;
+ }
+ case 'lgShip':{
+  const o=next.orders.find(x=>x.no===a.no);
+  if(!o||!warehouse(next,a.warehouse)||!int(a.qty)||!str(a.party)||qty>batchAvailable(next,a.no,a.warehouse))throw Error('出库须关联生产单，且不得超过本仓可用的该单成品');
+  d.shipments.push({...c,no:o.no,sku:o.sku,warehouse:a.warehouse,party:a.party,qty});move('生产出库','goods',o.sku,a.warehouse,-qty);break;
+ }
+ case 'lgReturn':{
+  const x=d.shipments.find(x=>x.id===a.ref);
+  if(!x||!int(a.good,0)||!int(a.bad,0)||Number(a.good)+Number(a.bad)<1||(Number(a.bad)>0&&!str(a.note)))throw Error('退货须关联原出库单，次品须写明原因');
+  const old=d.returns.filter(y=>y.ref===x.id),g=Number(a.good),b=Number(a.bad);
+  if(g+b+sum(old,'good')+sum(old,'bad')>x.qty)throw Error('累计退货量不得超过原出库量');
+  d.returns.push({...c,ref:x.id,no:x.no,sku:x.sku,warehouse:x.warehouse,good:g,bad:b});
+  if(g)move('出库退货','goods',x.sku,x.warehouse,g);break;
+ }
+ case 'lgDefect':{
+  const x=d.returns.find(x=>x.id===a.ref);
+  if(!x||!int(a.qty)||!str(a.note)||!str(a.party)||sum(d.defects.filter(y=>y.ref===x.id),'qty')+qty>x.bad)throw Error('只能按退货来源的次品数量返厂，填写接收方和原因');
+  d.defects.push({...c,ref:x.id,no:x.no,sku:x.sku,qty,party:a.party});break;
+ }
+ case 'lgNotice':{
+  const po=next.ext.activity.find(x=>x.type==='po'&&x.id===a.ref);
+  if(!po||!int(a.qty)||!warehouse(next,a.warehouse)||sum(d.notices.filter(x=>x.ref===po.id),'qty')+qty>po.qty)throw Error('发货登记须关联采购单，且合计不能超过采购数量');
+  d.notices.push({...c,ref:po.id,sku:po.sku,warehouse:a.warehouse,qty,posted:0});break;
+ }
+ case 'lgConfirm':{
+  const n=d.notices.find(x=>x.id===a.ref);
+  if(!n||!int(a.qty)||n.posted+qty>n.qty)throw Error('到货数量不能超过本发货单未入库数量');
+  next=E.update(next,{id:a.id+':in',kind:'flow',type:'materialin',sku:n.sku,warehouse:n.warehouse,qty,ref:n.ref,note:'来自物料发货 '+n.id,date:a.date});
+  next.logistics.notices.find(x=>x.id===a.ref).posted+=qty;break;
+ }
+ case 'lgIssue':{
+  if(!E.master(next,'material',a.sku)||!warehouse(next,a.warehouse)||!E.master(next,'warehouse',a.to)||a.warehouse===a.to||!next.orders.some(x=>x.no===a.no)||!int(a.qty)||qty>E.sum(next,'material',a.sku,a.warehouse))throw Error('发料必须关联生产单，选择不同仓库，数量不得超过库存');
+  d.issues.push({...c,no:a.no,sku:a.sku,warehouse:a.warehouse,to:a.to,qty});move('生产发料','material',a.sku,a.warehouse,-qty);move('生产发料','material',a.sku,a.to,qty);break;
+ }
+ case 'lgRecall':{
+  const x=d.issues.find(x=>x.id===a.ref);
+  if(!x||!int(a.qty)||sum(d.recalls.filter(y=>y.ref===x.id),'qty')+qty>x.qty||qty>E.sum(next,'material',x.sku,x.to))throw Error('回料须关联原发料单，不得超过待回量或接收仓现存量');
+  d.recalls.push({...c,ref:x.id,no:x.no,sku:x.sku,warehouse:x.to,to:x.warehouse,qty});move('生产回料','material',x.sku,x.to,-qty);move('生产回料','material',x.sku,x.warehouse,qty);break;
+ }
+ }
+ next.actions.push(a.id);return next;
+}
+function variants(s){
+ const r=new Map();
+ for(const x of F.store(s).cuts){const key=JSON.stringify([x.sku,x.color,x.size]);const o=r.get(key)||{sku:x.sku,color:x.color,size:x.size,qty:0};o.qty+=x.qty;r.set(key,o);}
+ return [...r.values()];
+}
+function report(s,kind,today){
+ if(kind==='variants')return variants(s);
+ if(kind==='prodpo')return E.cfg(s).activity.filter(x=>x.type==='po'&&x.production);
+ const d=store(s);
+ if(kind==='analysis'){
+  const rs=new Map();for(const x of [...d.shipments,...d.returns]){const key=x.date+'|'+x.sku;const r=rs.get(key)||{date:x.date,sku:x.sku,out:0,good:0,bad:0};if(x.ref){r.good+=x.good;r.bad+=x.bad;}else r.out+=x.qty;rs.set(key,r);} return [...rs.values()];
+ }
+ const rows=s.orders.map(o=>({...o,stock:M.stock(s,o.no),sent:shipped(s,o.no)}));
+ if(kind==='dashboard')return rows;
+ return rows.filter(o=>iso(o.due)&&o.due<today&&o.planned>(kind==='lateship'?o.sent:o.stock));
+}
+globalThis.erpLogistics={pages,kinds,store,shipped,batchAvailable,apply,report};
+})();
+</script><script>(() => {
+const pages={'IE核价表':'quote','纸样统计':'patternStats','系统配置':'config','系统控制':'control','版本信息':'version'};
+const partial={'单据云打印':'print','开放平台':'integration'};
+const kinds=new Set(['ieRate','ieQuote','sysConfig','sysControl']);
+const E=globalThis.erpExtra,L=globalThis.erpLinks,D=globalThis.erpResearch;
+const store=s=>s.management||{rates:[],quotes:[],config:null,control:null};
+const config=s=>store(s).config||{name:'生产 ERP 独立演示',memo:''};
+const locked=s=>Boolean(store(s).control?.frozen);
+const int=x=>/^\d{1,9}$/.test(String(x??''))&&Number(x)<=100000000;
+const need=(x,max=120)=>typeof x==='string'&&x.trim()!==''&&x.length<=max;
+function patternStats(s){
+ const rows=new Map();
+ for(const e of D.store(s).history){
+  if(!['rdStep','rdSubmit','rdDecide'].includes(e.kind)||!e.date)continue;
+  const key=JSON.stringify([e.date,e.subject]);
+  if(!rows.has(key))rows.set(key,{date:e.date,pattern:e.subject,cut:0,steps:0,submitted:0,approved:0,returned:0});
+  const r=rows.get(key);
+  if(e.kind==='rdStep'){r.steps++;if(e.stage==='打版')r.cut++;}
+  if(e.kind==='rdSubmit')r.submitted++;
+  if(e.kind==='rdDecide'&&e.decision==='批准')r.approved++;
+  if(e.kind==='rdDecide'&&e.decision==='退回')r.returned++;
+ }
+ return [...rows.values()].sort((a,b)=>b.date.localeCompare(a.date)||a.pattern.localeCompare(b.pattern,'zh-CN'));
+}
+function apply(s,a){
+ if(!a.id||!kinds.has(a.kind))throw Error('缺少操作编号或业务类型');
+ if(s.actions.includes(a.id))return s;
+ if(locked(s)&&a.kind!=='sysControl')throw Error('工作区已冻结写入');
+ const next=JSON.parse(JSON.stringify(s));next.management=store(next);const p=next.management;
+ const base={id:'MG-'+a.id,date:a.date,note:a.note||''};
+ if(a.kind==='ieRate'){
+  const x=E.master(s,'material',a.material);
+  if(x?.unit!=='米'||!int(a.cents))throw Error('须选择单位为米的面料，填写非负整数分／米');
+  p.rates.push({...base,material:x.code,unit:x.unit,cents:Number(a.cents)});
+ }else if(a.kind==='ieQuote'){
+  if(!E.master(s,'goods',a.sku)||!int(a.cents)||!need(a.note,250))throw Error('须选择商品，填写整数工费（分／件）及核价说明');
+  const bom=L.store(s).bom.filter(x=>x.sku===a.sku);
+  if(!bom.length)throw Error('先在用料中心建立该商品的 BOM');
+  const lines=bom.map(x=>{
+   const r=p.rates.findLast(r=>r.material===x.material);
+   if(!r)throw Error('缺少物料单价：'+x.material);
+   const denominator=1000n*10000n;
+   const cents=Number((BigInt(x.milli)*BigInt(10000+x.waste)*BigInt(r.cents)+denominator/2n)/denominator);
+   return {bom:x.id,rate:r.id,material:x.material,unit:r.unit,milli:x.milli,waste:x.waste,rateCents:r.cents,cents};
+  });
+  const labor=Number(a.cents),total=lines.reduce((u,x)=>u+x.cents,labor);
+  if(!Number.isSafeInteger(total))throw Error('成本超出安全范围');
+  const version=(p.quotes.findLast(x=>x.sku===a.sku)?.version||0)+1;
+  p.quotes.push({...base,sku:a.sku,version,lines,labor,total});
+ }else if(a.kind==='sysConfig'){
+  if(!need(a.name,60)||typeof a.memo!=='string'||a.memo.length>120)throw Error('工作区名称必填且最多 60 字；打印页脚最多 120 字');
+  p.config={...base,name:a.name,memo:a.memo};
+ }else {
+  if(!['冻结','恢复'].includes(a.decision)||!need(a.note)||locked(s)===(a.decision==='冻结'))throw Error('请选择与当前互补的状态，并填写操作理由');
+  p.control={...base,frozen:a.decision==='冻结'};
+ }
+ next.actions.push(a.id);return next;
+}
+globalThis.erpAdmin={pages,partial,kinds,store,config,locked,apply,patternStats};
+})();
+</script><script>(() => {
+const kinds=new Set(['pqEnqueue','pqClaim','pqFinish','pqRetry','pqCancel']);
+const limit=3;
+const states={queued:'待处理',running:'模拟处理中',failed:'模拟失败',completed:'已模拟完成',canceled:'已取消'};
+const jobs=s=>s.printDemo||[];
+const active=new Set(['queued','running','failed']);
+const reason=x=>typeof x==='string'&&x.trim().length>0&&x.length<=200;
+function apply(s,a){
+ if(!a.id||!kinds.has(a.kind))throw Error('缺少打印任务操作编号');
+ if(s.actions.includes(a.id))return s;
+ const admin=globalThis.erpAdmin;
+ if(admin.locked(s))throw Error('工作区已冻结写入');
+ const next=JSON.parse(JSON.stringify(s));next.printDemo=jobs(next);let j;
+ if(a.kind==='pqEnqueue'){
+  const d=(next.receipts||[]).find(x=>x.id===a.ref&&['部分复核','已复核'].includes(x.status)&&x.posted>0);
+  if(!d)throw Error('只能选择已复核入库量大于零的单据');
+  if(next.printDemo.some(x=>x.doc.id===d.id&&active.has(x.status)))throw Error('该入库单已有未结任务，先完成、重试或取消');
+  if(!/^[1-5]$/.test(String(a.qty??'')))throw Error('模拟份数为 1 至 5');
+  const c=admin.config(s);
+  j={id:'PQ-'+a.id,status:'queued',copies:Number(a.qty),attempts:0,history:[],
+   doc:{id:d.id,no:d.no,sku:d.sku,warehouse:d.warehouse,qty:d.qty,posted:d.posted,status:d.status,name:c.name,memo:c.memo}};
+  next.printDemo.push(j);
+ }else{
+  j=next.printDemo.find(x=>x.id===a.ref);
+  if(!j)throw Error('本工作区未找到模拟打印任务');
+  const live=(next.receipts||[]).find(x=>x.id===j.doc.id);
+  const eligible=live&&['部分复核','已复核'].includes(live.status)&&live.posted>=j.doc.posted;
+  if((a.kind==='pqClaim'||a.kind==='pqRetry'||(a.kind==='pqFinish'&&a.decision==='模拟成功'))&&!eligible)throw Error('来源入库单已撤销或复核量不足，不能继续模拟打印');
+  if(a.kind==='pqClaim'){
+   if(j.status!=='queued'||j.attempts>=limit)throw Error('只能领取待处理且未到次数上限的任务');
+   j.attempts++;
+   j.status='running';
+  }else if(a.kind==='pqFinish'){
+   if(j.status!=='running'||!['模拟成功','模拟失败'].includes(a.decision))throw Error('只有模拟处理中的任务可以登记结果');
+   if(a.decision==='模拟失败'&&!reason(a.note))throw Error('请填写模拟失败原因');
+   j.status=a.decision==='模拟失败'?'failed':'completed';
+  }else if(a.kind==='pqRetry'){
+   if(j.status!=='failed'||j.attempts>=limit)throw Error('只有未达到重试上限的失败任务才能重新排队');
+   j.status='queued';
+  }else {
+   if(!['queued','failed'].includes(j.status)||!reason(a.note))throw Error('只能取消待处理或失败的任务，并填写取消原因');
+   j.status='canceled';
+  }
+ }
+ j.history.push({id:a.id,date:a.date,status:j.status,attempt:j.attempts,note:reason(a.note)?a.note:''});
+ next.actions.push(a.id);
+ return next;
+}
+globalThis.erpPrintDemo={jobs,kinds,apply,states,limit};
+})();
+</script><script>globalThis.erpRelease={"version":"15.0.0"};</script>
+<script>
+const M=globalThis.erpModel,C=globalThis.erpCatalog,K='production-erp-independent-v4';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=()=>{try{return JSON.parse(localStorage.getItem(K))||M.sample()}catch{return M.sample()}};
+const serverMode=document.querySelector('meta[name=erp-mode]').content==='server';
+let credential='',role='',workspace='',actor='',revision=0,loading=false;
+let s=serverMode?M.sample():get(),group=-1,item='工作台',mode='',query='';
+const E=globalThis.erpExtra;
+const extraPages=new Set([...Object.keys(E.masterPages),...Object.keys(E.flowPages),...E.reportPages]);
+const options=(label,key,data,optional=false)=>'<label>'+esc(label)+'<select name="'+key+'" '+(optional?'':'required')+'><option value="">'+(optional?'不关联':'请选择')+'</option>'+data.map(([v,n])=>'<option value="'+esc(v)+'">'+esc(n)+'</option>').join('')+'</select></label>';
+const dataset=(kind)=>E.cfg(s).masters[kind].map(x=>[x.code,x.code+' · '+x.name]);
+const docset=(kind)=>E.cfg(s).activity.filter(x=>x.type===kind).map(x=>[x.id,x.id+' · '+x.sku+' · '+x.qty]);
+const searchMatch=x=>match(...Object.values(x));
+function extraForm(){
+ if(mode!=='extra')return '';
+ const m=E.masterPages[item],f=E.flowPages[item],d=E.defs[f];
+ let fields='';
+ if(m)fields=inp('编码','code')+inp('名称','name')+(['goods','material'].includes(m)?inp('单位','unit'):'')+(m==='pattern'?options('设计款','ref',dataset('design')):'');
+ else if(f==='po')fields=options('物料','sku',dataset('material'))+options('供应商','ref',dataset('supplier'))+qty('采购量','qty',1)+inp('预计到货','due','date')+options('关联生产单','production',s.orders.map(x=>[x.no,x.no+' · '+x.sku]),true);
+ else if(f==='plan')fields=options('商品','sku',dataset('goods'))+qty('计划量','qty',1)+inp('负责人','owner')+inp('计划日期','due','date');
+ else if(f==='schedule')fields=options('生产单','ref',s.orders.map(x=>[x.no,x.no+' · '+x.sku]))+qty('排产量','qty',1)+inp('生产组','owner')+inp('排产日期','due','date');
+ else if(d){
+  const warehouses=[...new Set([...E.cfg(s).masters.warehouse.map(x=>x.code),...s.moves.map(x=>x.warehouse)])].map(x=>[x,x]);
+  fields=options(d.kind==='goods'?'商品':'物料','sku',dataset(d.kind))+options(d.dir==='transfer'?'来源仓库':'仓库','warehouse',warehouses)+qty(d.dir==='count'?'实际盘点数':'数量','qty',d.dir==='count'?0:1);
+  if(d.dir==='transfer')fields+=options('目标仓库','to',dataset('warehouse'));
+  if(d.po)fields+=options('来源采购单','ref',docset('po'),true);
+  if(d.issue)fields+=options('来源领料单','ref',docset('materialissue'));
+  if(d.receive)fields+=options('来源入库单','ref',docset('materialin'));
+  if(d.order)fields+=options('生产单','ref',s.orders.map(x=>[x.no,x.no+' · '+x.sku]));
+ }
+ fields+=(d?.dir==='count'?inp('差异说明','note'):'<label>备注<input name="note"></label>');
+ return '<form class="box" data-kind="'+(m?'master':'flow')+'" data-type="'+esc(m||f)+'"><h2>新增'+esc(item)+'</h2><div class="fields">'+fields+'</div><button>保存演示记录</button> <button type="button" data-mode="" class="light">取消</button></form>';
+}
+function extraRows(){
+ const e=E.cfg(s),m=E.masterPages[item],f=E.flowPages[item],d=E.defs[f];
+ if(m){
+  const data=e.masters[m].filter(searchMatch);
+  const warehouses=[...new Set([...e.masters.warehouse.map(x=>x.code),...s.moves.map(x=>x.warehouse)])];
+  return table(['编码','名称','单位／关联','库存合计','备注'],data.map(x=>[x.code,x.name,x.unit||x.ref||'—',['material','goods'].includes(m)?warehouses.reduce((t,w)=>t+E.sum(s,m,x.code,w),0):'—',x.note]));
+ }
+ const flows=(types)=>e.activity.filter(x=>types.includes(x.type)&&searchMatch(x));
+ const docTable=(rows)=>table(['单据编号','商品或物料','仓库 → 目标仓','数量','盘点前','关联单据','日期／排期','负责人','备注'],rows.map(x=>[x.id,x.sku,x.to?x.warehouse+' → '+x.to:x.warehouse,x.qty,x.before??'',x.ref,x.due||x.date,x.owner,x.note]));
+ if(f)return docTable(flows([f]));
+ if(item==='物料库存流水')return table(['单据编号','物料','仓库','增减','日期'],e.ledger.filter(x=>x.kind==='material'&&searchMatch(x)).map(x=>[x.id,x.sku,x.warehouse,x.qty,x.date]));
+ if(item==='成品入库报表')return table(['单据编号','款号','入库仓','曾复核','状态','净入库'],(s.receipts||[]).filter(searchMatch).map(x=>[x.id,x.sku,x.warehouse,x.posted,x.status,x.status==='撤销'?0:x.posted]));
+ if(item==='生产明细'||item==='生产报表')return table(['生产单','商品','加工厂','下单','完工','合格','净入库','交期'],s.orders.filter(searchMatch).map(x=>[x.no,x.sku,x.factory,x.planned,x.done,x.good,M.stock(s,x.no),x.due]));
+ if(item==='质检统计')return table(['生产单','检验合计','合格','不合格','合格率'],s.orders.filter(searchMatch).map(x=>[x.no,x.good+x.bad,x.good,x.bad,x.good+x.bad?(100*x.good/(x.good+x.bad)).toFixed(1)+'%':'—']));
+ const lookup={'物料入库报表':['materialin'],'物料出库报表':['materialout','materialissue','supplierreturn'],'物料调拨报表':['materialmove'],'物料采购报表':['po'],'物料领料报表':['materialissue','materialreturn']};
+ return docTable(flows(lookup[item]||[]));
+}
+function extraDraw(){
+ const mayAdd=E.masterPages[item]||E.flowPages[item];
+ page.innerHTML='<h1>'+esc(item)+'</h1><p class="sub">'+(mayAdd?'可使用虚构数据试录，当前仅存于此浏览器。':'根据当前浏览器的演示单据汇总；统计口径不是秦丝原版的验收结论。')+'</p>'+(mayAdd?'<div class="top-actions"><button data-mode="extra">新增'+esc(item)+'</button></div>':'')+extraForm()+'<div class="box">'+find()+'<div id="rows">'+extraRows()+'</div></div>';
+}
+
+const L=globalThis.erpLinks;
+function linksForm(k){
+ const orders=options('生产单','no',s.orders.map(x=>[x.no,x.no+' · '+x.sku]));
+ const t=L.store(s), linkOptions=(label,arr)=>options(label,'ref',arr.map(x=>[x.id,x.id+' · '+x.no]));
+ const f={
+ bom:options('商品','sku',dataset('goods'))+options('物料','material',dataset('material'))+qty('单件用量（毫米）','milli',1)+qty('损耗（基点，100＝1%）','waste',0),
+ outsource:orders+options('加工方','supplier',dataset('supplier'))+inp('工序','stage')+qty('发出件数','qty',1)+qty('每件加工费（分）','cents',0),
+ recovery:linkOptions('来源外发单',t.outsource)+qty('合格回收件数','good')+qty('不合格回收件数','bad'),
+ reconcile:linkOptions('来源回收记录',t.recovery.filter(x=>x.good>0&&!t.reconcile.some(d=>d.ref===x.id))),
+ piece:orders+inp('演示工号','worker')+inp('工序','stage')+qty('合格计件数','qty',1)+qty('单价（分）','cents',0)
+ };
+ return '<form class="box" data-kind="'+k+'"><h2>登记'+esc(item)+'</h2><div class="fields">'+f[k]+'<label>备注<input name="note"></label></div><button>保存演示记录</button> <button type="button" class="light" data-mode="">取消</button></form>';
+}
+const money=n=>(n/100).toFixed(2);
+function linksRows(k){
+ const p=L.store(s),f=xs=>xs.filter(x=>searchMatch(x));
+ if(k==='bom')return table(['商品','物料','用量（毫米/件）','损耗（基点）','计划件数','预计物料（米）'],f(p.bom).map(x=>{const r=L.materialRequirement(s,x);return [x.sku,x.material,x.milli,x.waste,r.planned,r.need.toFixed(3)];}));
+ if(k==='outsource'||k==='outreport')return table(['外发单','生产单','工序','加工方','发出','合格回收','不合格回收','未回收'],f(p.outsource).map(x=>{const r=p.recovery.filter(y=>y.ref===x.id);let g=r.reduce((t,y)=>t+y.good,0),b=r.reduce((t,y)=>t+y.bad,0);return [x.id,x.no,x.stage,x.supplier,x.qty,g,b,x.qty-g-b];}));
+ if(k==='recovery')return table(['回收单','来源外发','生产单','工序','合格','不合格','备注'],f(p.recovery).map(x=>[x.id,x.ref,x.no,x.stage,x.good,x.bad,x.note]));
+ if(k==='reconcile')return table(['对账草稿号','来源回收','供应商','计费件数','金额（元）','状态'],f(p.reconcile).map(x=>[x.id,x.ref,x.supplier,x.qty,money(x.cents),x.status]));
+ if(k==='piece')return table(['计件草稿号','生产单','工序','演示工号','合格件数','金额（元）','状态'],f(p.piece).map(x=>[x.id,x.no,x.stage,x.worker,x.qty,money(x.amount),x.status]));
+ return table(['生产单','示例委外费用（元）','示例计件费用（元）','口径'],f(s.orders).map(o=>[o.no,money(p.reconcile.filter(x=>x.no===o.no).reduce((t,x)=>t+x.cents,0)),money(p.piece.filter(x=>x.no===o.no).reduce((t,x)=>t+x.amount,0)),'仅展示草稿两项，不是总成本']));
+}
+function linksDraw(k){
+ page.innerHTML='<h1>'+esc(item)+'</h1><p class="sub">仅为虚构演示；外发回收不会自动记库存，财务草稿不会发起付款或过账。</p>'+(L.kinds.has(k)?'<div class="top-actions"><button data-mode="linked">登记'+esc(item)+'</button></div>':'')+(mode==='linked'?linksForm(k):'')+'<div class="box">'+find()+'<div id="rows">'+linksRows(k)+'</div></div>';
+}
+
+const F=globalThis.erpFloor;
+function floorForm(k){
+ const t=F.store(s),origin=k==='repair'?'internal':'outsourced';
+ const label={cut:'裁床编菲',report:'按菲票报工',repairOpen:'登记返修',repairCheck:'登记返修复检'}[mode];
+ if(!label)return '';
+ const source=origin==='internal'?F.inspections(s):L.store(s).recovery;
+ const list=xs=>xs.map(x=>[x.id,x.id+' · '+x.no]);
+ const o=options('生产单','no',s.orders.map(x=>[x.no,x.no+' · '+x.sku]));
+ const f={cut:o+inp('床次','bed')+inp('颜色','color')+inp('尺码','size')+qty('裁床总数','qty',1)+qty('每捆件数','bundle',1),report:options('菲票','ref',list(t.tickets))+inp('工序','stage')+inp('演示工号','worker')+qty('本次报工件数','qty',1),
+ repairOpen:options('不合格来源','ref',list(source.filter(x=>x.bad>0)))+qty('返修件数','qty',1),repairCheck:options('返修单','ref',list(t.repairs.filter(x=>x.origin===origin&&F.repairStats(s,x.id).left>0)))+qty('复检合格数','good')+qty('复检不合格数','bad')};
+ return '<form class="box" data-kind="'+mode+'"><h2>'+label+'</h2><div class="fields">'+f[mode]+(mode.startsWith('repair')?'<input type="hidden" name="origin" value="'+origin+'">':'')+'<label>原因或备注<input name="note"></label></div><button>保存演示记录</button> <button type="button" class="light" data-mode="">取消</button></form>';
+}
+function floorRows(k){
+ const t=F.store(s),matches=xs=>xs.filter(searchMatch);
+ if(k==='cut')return table(['裁床编号','生产单','商品','床次','颜色','尺码','实际裁床数','每捆数','票数'],matches(t.cuts).map(c=>[c.id,c.no,c.sku,c.bed,c.color,c.size,c.qty,c.bundle,t.tickets.filter(x=>x.cut===c.id).length]));
+ if(k==='tickets')return table(['菲票号','生产单','床次','颜色','尺码','菲票件数','已报工种数'],matches(t.tickets).map(x=>[x.id,x.no,x.bed,x.color,x.size,x.qty,new Set(t.reports.filter(y=>y.ref===x.id).map(y=>y.stage)).size]));
+ if(k==='opreport'){
+  const d=new Map();for(const r of matches(t.reports)){const key=JSON.stringify([r.no,r.stage,r.worker]);const old=d.get(key)||[r.no,r.stage,r.worker,0,0];old[3]+=r.qty;old[4]++;d.set(key,old);}
+  return table(['生产单','工序','演示工号','报工件数','报工次数'],[...d.values()]);
+ }
+ const origin=k==='repair'?'internal':'outsourced';
+ return table(['返修号','原检验单','生产单','返修数量','复检合格','仍不合格','待复检','原因'],matches(t.repairs.filter(x=>x.origin===origin)).map(x=>{const n=F.repairStats(s,x.id);return [x.id,x.source,x.no,x.qty,n.pass,n.fail,n.left,x.note];}));
+}
+function floorDraw(k){
+ const buttons=k==='cut'?'<button data-mode="cut">新增裁床编菲</button>':k==='tickets'?'<button data-mode="report">按菲票报工</button> <button class="light" data-print="tickets">打印当前菲票</button>':k==='opreport'?'':'<button data-mode="repairOpen">登记返修</button> <button class="light" data-mode="repairCheck">登记返修复检</button>';
+ const notes=k==='tickets'?'可打印筛选后的票号与分捆信息；当前采用手工选择菲票，不支持扫码或云打印。':k==='opreport'?'各工序分别统计，避免将同一件的多工序报工相加作为总完工数。':k==='outrepair'?'外发返修单独记复检，不自动更改库存或供应商对账。':'仅使用虚构数据。数量与工序规则为独立演示。';
+ page.innerHTML='<h1>'+esc(item)+'</h1><p class="sub">'+notes+'</p><div class="top-actions">'+buttons+'</div>'+floorForm(k)+'<div class="box">'+find()+'<div id="rows">'+floorRows(k)+'</div></div>';
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('[data-print=tickets]'))return;
+ const xs=F.store(s).tickets.filter(searchMatch);if(!xs.length){status('没有可打印的菲票',true);return;}
+ const root=document.getElementById('printout');
+ root.innerHTML=xs.map(x=>'<section class="ticket"><h2>裁床菲票 · 演示</h2><strong>'+esc(x.id)+'</strong><p>生产单 '+esc(x.no)+'　商品 '+esc(x.sku)+'</p><p>床次 '+esc(x.bed)+'　颜色 '+esc(x.color)+'　尺码 '+esc(x.size)+'　数量 '+x.qty+'</p></section>').join('');
+ window.print();
+});
+
+const D=globalThis.erpResearch;
+const rdLabels={rdPlan:'新增企划',rdDesign:'新增设计款',rdPattern:'新增版单',rdStep:'完成下一节点',rdSubmit:'提交版单审批',rdDecide:'审批版单',rdRequest:'登记打样需求',rdSample:'样衣入库',rdPick:'挑中样衣',rdLoan:'样衣借出',rdReturn:'样衣归还',rdCount:'登记盘点'};
+const rdModes={plan:['rdPlan'],design:['rdDesign'],pattern:['rdPattern','rdStep','rdSubmit','rdDecide'],request:['rdRequest'],stock:['rdSample'],pick:['rdPick'],loan:['rdLoan','rdReturn'],count:['rdCount']};
+function rdForm(k){
+ if(!rdLabels[k])return '';
+ const d=D.store(s), p=E.cfg(s).masters.pattern;
+ const pp=xs=>xs.map(x=>[x.code,x.code+' · '+x.name]);
+ const samples=xs=>xs.map(x=>[x.code,x.code+' · '+x.color+' '+x.size]);
+ const choice=(label,key,xs)=>options(label,key,xs.map(x=>[x,x]));
+ const forms={
+ rdPlan:inp('企划编号','code')+inp('名称','name')+inp('季节','season')+inp('负责人','owner')+inp('目标日期','due','date'),
+ rdDesign:options('所属企划','ref',pp(d.plans))+inp('款号','code')+inp('款式名称','name'),
+ rdPattern:options('设计款','ref',dataset('design'))+inp('版单号','code')+inp('版单名称','name'),
+ rdStep:options('草稿版单','ref',pp(p.filter(x=>x.status==='草稿'&&x.step<D.steps.length)))+choice('已完成节点','stage',D.steps),
+ rdSubmit:options('版单','ref',pp(p.filter(x=>x.step===D.steps.length&&['草稿','退回'].includes(x.status)))),
+ rdDecide:options('待审批版单','ref',pp(p.filter(x=>x.status==='待审批')))+choice('审批结果','decision',['批准','退回']),
+ rdRequest:options('版单','ref',pp(p))+qty('打样件数','qty',1)+inp('交期','due','date')+inp('负责人','owner'),
+ rdSample:options('打样需求','ref',d.requests.map(x=>[x.id,x.id+' · '+x.pattern]))+inp('样衣标签','code')+inp('颜色','color')+inp('尺码','size')+inp('存放位置','location'),
+ rdPick:options('可挑样衣','ref',samples(d.samples.filter(x=>x.status==='在库'&&!x.picked))),
+ rdLoan:options('可借样衣','ref',samples(d.samples.filter(x=>x.status==='在库')))+inp('借用人（虚构）','borrower')+inp('计划归还','due','date'),
+ rdReturn:options('借出记录','ref',d.loans.filter(x=>x.status==='借出').map(x=>[x.id,x.id+' · '+x.sample]))+choice('归还状况','condition',['完好','破损']),
+ rdCount:options('待盘样衣','ref',samples(d.samples.filter(x=>x.status!=='借出')))+choice('盘点结果','condition',['在库','缺失'])
+ };
+ return '<form class="box" data-kind="'+k+'"><h2>'+rdLabels[k]+'</h2><div class="fields">'+forms[k]+'<label>原因或备注<input name="note"></label></div><button>保存演示记录</button> <button type="button" class="light" data-mode="">取消</button></form>';
+}
+function rdRows(k){
+ const d=D.store(s),m=E.cfg(s).masters,g=xs=>xs.filter(searchMatch);
+ if(k==='plan'||k==='board')return table(['企划编号','名称','季节','负责人','目标日期','设计款数','已批准版单数'],g(d.plans).map(x=>{const ids=m.design.filter(y=>y.plan===x.code).map(y=>y.code);return [x.code,x.name,x.season,x.owner,x.due,ids.length,m.pattern.filter(y=>ids.includes(y.ref)&&y.status==='已批准').length];}));
+ if(k==='design'||k==='progress')return table(['款号','名称','企划','版单总数','待审批','已批准','样衣数量'],g(m.design).map(x=>{const p=m.pattern.filter(y=>y.ref===x.code);return [x.code,x.name,x.plan||'旧版未关联',p.length,p.filter(y=>y.status==='待审批').length,p.filter(y=>y.status==='已批准').length,d.samples.filter(y=>y.design===x.code).length];}));
+ if(k==='pattern')return table(['版单号','版单','设计款','已完成节点数','当前状态','修订号'],g(m.pattern).map(x=>[x.code,x.name,x.ref,x.step??'—',x.status||'旧版未纳入审批',x.revision||'—']));
+ if(k==='request')return table(['需求号','版单','计划件数','已入库样衣','交期','负责人'],g(d.requests).map(x=>[x.id,x.pattern,x.qty,d.samples.filter(y=>y.request===x.id).length,x.due,x.owner]));
+ if(k==='loan')return table(['借还记录','样衣标签','借用人','归还期限','借还状态','实际归还','归还状况'],g(d.loans).map(x=>[x.id,x.sample,x.borrower,x.due,x.status,x.returnDate,x.condition]));
+ if(k==='count')return table(['盘点记录','样衣','原状态','盘后状态','日期','原因'],g(d.counts).map(x=>[x.id,x.sample,x.previous,x.result,x.date,x.note]));
+ if(k==='report')return table(['版单','动作','节点','审批结果','日期','原因'],g(d.history.filter(x=>['rdStep','rdDecide','rdSubmit'].includes(x.kind))).map(x=>[x.subject,rdLabels[x.kind],x.stage,x.decision,x.date,x.note]));
+ return table(['标签','设计款','版单','颜色','尺码','位置','状态','是否已挑中'],g(d.samples).map(x=>[x.code,x.design,x.pattern,x.color,x.size,x.location,x.status,x.picked?'是':'否']));
+}
+function rdDraw(k){
+ const buttons=(rdModes[k]||[]).map(x=>'<button data-mode="'+x+'">'+rdLabels[x]+'</button>').join(' ');
+ page.innerHTML='<h1>'+esc(item)+'</h1><p class="sub">此研发与样衣流程仅供独立验收。已借出样衣不参与盘点，破损归还单独隔离。</p>'+(buttons?'<div class="top-actions">'+buttons+'</div>':'')+rdForm(mode)+'<div class="box">'+find()+'<div id="rows">'+rdRows(k)+'</div></div>';
+}
+
+const G=globalThis.erpLedger;
+const gTitles={finAdvance:'新增预支草稿',finExpense:'新增报销草稿',finStaffPaid:'新增代付草稿',finSubmit:'提交财务审批',finDecision:'财务审批',finSettle:'登记模拟核销',finRefund:'登记预支退回',finReverse:'登记冲销'};
+const curMap={vendor:'vendor',advance:'advance',expense:'expense',staffpaid:'staffpaid'};
+const cfmt=n=>(n/100).toFixed(2);
+function gForm(view,k){
+ if(view==='vendor'&&k==='reconcile')return linksForm('reconcile');
+ if(!gTitles[k])return '';
+ const docs=G.all(s),rt=curMap[view];
+ const opt=(label,key,rows)=>options(label,key,rows);
+ const exact=(label,xs)=>opt(label,'ref',xs.map(x=>[x.id,x.id+' · '+x.party]));
+ const filtered=rt?docs.filter(x=>x.type===rt):docs;
+ const basic=inp('经办人（虚构）','party')+qty('金额（分）','cents',1)+inp('用途','memo')+inp('虚构凭证号','proof');
+ const fields={
+ finAdvance:basic,finExpense:basic+options('关联预支单','ref',docs.filter(x=>x.type==='advance'&&G.state(s,x)==='已批准'&&G.total(s,x.id)>0).map(x=>[x.id,x.id+' · '+x.party]),true),finStaffPaid:basic,
+ finSubmit:exact('待提交单据',filtered.filter(x=>['草稿','退回'].includes(G.state(s,x)))),
+ finDecision:exact('待审批单据',filtered.filter(x=>G.state(s,x)==='待审批'))+opt('审批结果','decision',[['批准','批准'],['退回','退回']]),
+ finSettle:exact('待核销单据',docs.filter(x=>G.state(s,x)==='已批准'&&G.budget(s,x)>0))+qty('本次核销（分）','cents',1)+inp('虚构凭证号','proof'),
+ finRefund:exact('预支单',docs.filter(x=>x.type==='advance'&&G.remaining(s,x.id)>0))+qty('本次归还（分）','cents',1)+inp('虚构凭证号','proof'),
+ finReverse:opt('待冲销流水','ref',G.db(s).entries.filter(x=>!x.reverses&&['现金核销','预支退回'].includes(x.type)&&!G.db(s).entries.some(z=>z.reverses===x.id)).map(x=>[x.id,x.id+' · '+x.type+' ¥'+cfmt(x.cents)]))
+ };
+ return '<form class="box" data-kind="'+k+'"><h2>'+gTitles[k]+'</h2><div class="fields">'+fields[k]+'<label>原因或备注<input name="note"></label></div><button>保存演示记录</button> <button type="button" class="light" data-mode="">取消</button></form>';
+}
+function gRows(view){
+ if(view==='ledger')return table(['流水','来源单据','类型','金额（元）','冲销原流水','记账日期','原因'],G.db(s).entries.filter(searchMatch).map(x=>[x.id,x.ref,x.type,cfmt(x.cents),x.reverses||'',x.date,x.note]));
+ const t=curMap[view],types={vendor:'供应商对账',advance:'预支',expense:'报销',staffpaid:'员工代付'};
+ return table(['单据','类别','往来方','凭证或来源','金额','已核销','已抵预支','剩余应核销','剩余预支','状态'],
+ G.all(s).filter(x=>(!t||x.type===t)&&match(x.id,x.party,x.no,types[x.type],G.status(s,x))).map(x=>[x.id,types[x.type],x.party,x.proof||x.source,cfmt(x.amount),cfmt(G.total(s,x.id)),cfmt(G.offset(s,x)),cfmt(G.budget(s,x)),x.type==='advance'?cfmt(G.remaining(s,x.id)):'',G.status(s,x)]));
+}
+function gDraw(view){
+ const models={vendor:['finSubmit','finDecision'],settlement:['finSubmit','finDecision','finSettle','finRefund'],ledger:['finReverse'],advance:['finAdvance','finSubmit','finDecision','finRefund'],expense:['finExpense','finSubmit','finDecision'],staffpaid:['finStaffPaid','finSubmit','finDecision']};
+ const button=(view==='vendor'?'<button data-mode="reconcile">新增供应商对账草稿</button> ':'')+(models[view]||[]).map(k=>'<button data-mode="'+k+'">'+gTitles[k]+'</button>').join(' ');
+ page.innerHTML='<h1>'+esc(item)+'</h1><p class="sub">独立虚构账本，只登记演示流水，不连银行、不代付、不进行真实过账。供应商草稿来自已录入的外发回收凭证。</p><div class="top-actions">'+button+'</div>'+gForm(view,mode)+'<div class="box">'+find()+'<div id="rows">'+gRows(view)+'</div></div>';
+}
+
+const H=globalThis.erpLogistics;
+const lgLabels={lgRequest:'新建生产请求',lgConvert:'转为生产单',lgShip:'登记生产出库',lgReturn:'登记出库退货',lgDefect:'登记次品返厂',lgNotice:'登记供应商发货',lgConfirm:'确认到货入库',lgIssue:'登记生产发料',lgRecall:'登记生产回料'};
+const lgModes={request:['lgRequest','lgConvert'],ship:['lgShip'],return:['lgReturn'],defect:['lgDefect'],notice:['lgNotice','lgConfirm'],issue:['lgIssue'],recall:['lgRecall']};
+function lgForm(){
+ if(!lgLabels[mode])return '';
+ const d=H.store(s),e=E.cfg(s);
+ const sel=(label,rows)=>options(label,'ref',rows.map(x=>[x.id,x.id+' · '+(x.sku||'')]));
+ const allW=[...new Set([...e.masters.warehouse.map(x=>x.code),...s.moves.map(x=>x.warehouse)])].map(x=>[x,x]);
+ const ord=options('生产单','no',s.orders.map(x=>[x.no,x.no+' · '+x.sku]));
+ const wh=options('仓库','warehouse',allW),to=options('接收仓','to',dataset('warehouse'));
+ const fields={
+ lgRequest:options('商品','sku',dataset('goods'))+qty('需求件数','qty',1)+inp('交期','due','date')+inp('申请人（虚构）','owner'),
+ lgConvert:sel('待转生产请求',d.requests.filter(x=>x.status==='待转生产单'))+inp('新生产单号','no')+inp('加工组（虚构）','factory'),
+ lgShip:ord+wh+qty('出库件数','qty',1)+inp('接收方（虚构）','party'),
+ lgReturn:sel('原生产出库单',d.shipments)+qty('合格退货件数','good')+qty('次品退货件数','bad'),
+ lgDefect:sel('原退货单',d.returns.filter(x=>x.bad>0))+qty('返厂件数','qty',1)+inp('接收工厂（虚构）','party'),
+ lgNotice:sel('采购单',e.activity.filter(x=>x.type==='po'))+wh+qty('供应商发货量','qty',1),
+ lgConfirm:sel('未全部到货的发货单',d.notices.filter(x=>x.posted<x.qty))+qty('本次确认到货量','qty',1),
+ lgIssue:ord+options('物料','sku',dataset('material'))+wh+to+qty('发料数量','qty',1),
+ lgRecall:sel('原发料单',d.issues)+qty('回料数量','qty',1)
+ };
+ return '<form class="box" data-kind="'+mode+'"><h2>'+lgLabels[mode]+'</h2><div class="fields">'+fields[mode]+'<label>原因或备注<input name="note"></label></div><button>保存演示记录</button> <button type="button" class="light" data-mode="">取消</button></form>';
+}
+function lgRows(k){
+ const d=H.store(s),m=xs=>xs.filter(searchMatch);
+ if(k==='request')return table(['请求号','商品','需求量','交期','申请人','状态','生产单'],m(d.requests).map(x=>[x.id,x.sku,x.qty,x.due,x.owner,x.status,x.no||'']));
+ if(k==='ship')return table(['出库单','生产单','商品','仓库','接收方','数量','当前该单可出','日期'],m(d.shipments).map(x=>[x.id,x.no,x.sku,x.warehouse,x.party,x.qty,H.batchAvailable(s,x.no,x.warehouse),x.date]));
+ if(k==='return')return table(['退货单','来源出库','商品','原仓','合格返库','次品隔离','原因'],m(d.returns).map(x=>[x.id,x.ref,x.sku,x.warehouse,x.good,x.bad,x.note]));
+ if(k==='defect')return table(['返厂单','原退货单','商品','接收工厂','数量','原因'],m(d.defects).map(x=>[x.id,x.ref,x.sku,x.party,x.qty,x.note]));
+ if(k==='notice')return table(['发货单','关联采购','物料','到货仓','发货量','已确认入库量','待收'],m(d.notices).map(x=>[x.id,x.ref,x.sku,x.warehouse,x.qty,x.posted,x.qty-x.posted]));
+ if(k==='issue'||k==='recall')return table(['单据','生产单','来源发料','物料','发出仓','接收仓','数量'],m(k==='issue'?d.issues:d.recalls).map(x=>[x.id,x.no,x.ref||'',x.sku,x.warehouse,x.to,x.qty]));
+ const rs=m(H.report(s,k,new Date().toISOString().slice(0,10)));
+ if(k==='variants')return table(['款号','颜色','尺码','实际裁床数'],rs.map(x=>[x.sku,x.color,x.size,x.qty]));
+ if(k==='analysis')return table(['业务日','商品','实际出库','合格退回','次品退回'],rs.map(x=>[x.date,x.sku,x.out,x.good,x.bad]));
+ if(k==='prodpo')return table(['采购单','生产单','物料','采购数','预计到货'],rs.map(x=>[x.id,x.production,x.sku,x.qty,x.due]));
+ return table(['生产单','商品','交期','计划','累计完工','合格','生产入库','合格净出库'],rs.map(x=>[x.no,x.sku,x.due,x.planned,x.done,x.good,x.stock,x.sent]));
+}
+function lgDraw(k){
+ const buttons=(lgModes[k]||[]).map(x=>'<button data-mode="'+x+'">'+lgLabels[x]+'</button>').join(' ');
+ const info={ship:'出库同时检查原生产单入库余额和该仓实际可用库存。普通调拨不追溯至生产批次。',return:'合格退货才恢复原仓可用库存；次品单独登记。',notice:'仅发货不增加库存；到货确认同时生成采购关联入库记录。',prodpo:'仅展示明确关联到生产单的采购单。'};
+ page.innerHTML='<h1>'+esc(item)+'</h1><p class="sub">'+(info[k]||'使用虚构数据和独立业务口径，不连接实际供应商、仓库或秦丝。')+'</p>'+(buttons?'<div class="top-actions">'+buttons+'</div>':'')+lgForm()+'<div class="box">'+find()+'<div id="rows">'+lgRows(k)+'</div></div>';
+}
+
+const A=globalThis.erpAdmin;
+const admTitle={ieRate:'登记新物料单价',ieQuote:'保存核价版本',sysConfig:'修改工作区设置',sysControl:'变更写入状态'};
+const price=c=>(c/100).toFixed(2);
+function admForm(){
+ if(!admTitle[mode])return '';
+ const cfg=A.config(s), f={
+ ieRate:options('物料（米）','material',E.cfg(s).masters.material.filter(x=>x.unit==='米').map(x=>[x.code,x.code+' · '+x.name]))+qty('单价（分／米）','cents')+'<label>调价备注<input name="note"></label>',
+ ieQuote:options('商品','sku',dataset('goods'))+qty('工费（分／件）','cents')+inp('核价说明','note'),
+ sysConfig:'<label>工作区名称<input name="name" required maxlength="60" value="'+esc(cfg.name)+'"></label><label>打印页脚<input name="memo" maxlength="120" value="'+esc(cfg.memo)+'"></label>',
+ sysControl:options('切换至','decision',A.locked(s)?[['恢复','恢复写入']]:[['冻结','冻结写入']])+inp('变更原因','note')
+ };
+ return '<form class="box" data-kind="'+mode+'"><h2>'+admTitle[mode]+'</h2><div class="fields">'+f[mode]+'</div><button>保存</button> <button type="button" class="light" data-mode="">取消</button></form>';
+}
+function admRows(k){
+ if(k==='patternStats'){
+  const rs=A.patternStats(s).filter(x=>(!patternStart||x.date>=patternStart)&&(!patternEnd||x.date<=patternEnd)&&match(x.date,x.pattern));
+  return table(['业务日','版单','打版完成次数','节点完成次数','提交次数','批准次数','退回次数'],rs.map(x=>[x.date,x.pattern,x.cut,x.steps,x.submitted,x.approved,x.returned]));
+ }
+ const d=A.store(s),qs=[...d.quotes].reverse().filter(x=>match(x.sku,x.id,x.note));
+ return '<h2>核价版本</h2>'+table(['编号','商品','版本','日期','工费（元／件）','合计（元／件）','说明'],qs.map(x=>[x.id,x.sku,x.version,x.date,price(x.labor),price(x.total),x.note]))+
+ '<h2>核价用料快照</h2>'+table(['核价编号','版本','物料','用量（毫米／件）','损耗（基点）','单价（元／米）','材料成本（元／件）','来源用料与单价记录'],qs.flatMap(x=>x.lines.map(l=>[x.id,x.version,l.material,l.milli,l.waste,price(l.rateCents),price(l.cents),l.bom+' / '+l.rate])))+
+ '<h2>已登记物料单价</h2>'+table(['编号','物料','日期','单价（元／米）','备注'],[...d.rates].reverse().filter(x=>match(x.id,x.material,x.note)).map(x=>[x.id,x.material,x.date,price(x.cents),x.note]));
+}
+let patternStart='',patternEnd='';
+function admDraw(k){
+ const head='<h1>'+esc(item)+'</h1>',btn=x=>'<button data-mode="'+x+'">'+admTitle[x]+'</button>';
+ const writable=!serverMode||role==='admin';
+ if(k==='quote'||k==='patternStats'){
+  const tabs=k==='quote'?' <div class="top-actions">'+(!A.locked(s)&&(!serverMode||['admin','designer'].includes(role))?btn('ieRate')+' '+btn('ieQuote'):'')+'</div>':'';
+  const range=k==='patternStats'?'<div class="fields"><label>起始日<input id="pattern-start" type="date" value="'+esc(patternStart)+'"></label><label>结束日<input id="pattern-end" type="date" value="'+esc(patternEnd)+'"></label></div>':'';
+  page.innerHTML=head+'<p class="sub">'+(k==='quote'?'按 BOM 用量、损耗与最近登记的米价计算。各物料成本按分四舍五入，再加工费；保存后旧版本不随米价变化。':'来自已有版单事件。重复提交计次数，不代表新增版单；不估算线下产量。')+'</p>'+tabs+admForm()+'<div class="box">'+range+find()+'<div id="rows">'+admRows(k)+'</div></div>';return;
+ }
+ if(k==='version'){page.innerHTML=head+'<div class="box"><p>独立演示版本 '+esc(globalThis.erpRelease.version)+'</p><p>'+ (serverMode?'本机 SQLite 测试服务':'离线 HTML，保存于当前浏览器')+'</p><p>本项目版本，与秦丝版本无关。</p></div>';return;}
+ if(k==='config'){const c=A.config(s);page.innerHTML=head+'<p class="sub">设置只影响当前工作区的本地打印标题和页脚，不用于分配权限。</p><div class="box">'+table(['工作区名称','页脚'],[[c.name,c.memo]])+'</div>'+(writable&&!A.locked(s)?btn('sysConfig'):'')+admForm();return;}
+ if(k==='control'){const c=A.store(s).control;page.innerHTML=head+'<p class="sub">'+(serverMode?'冻结由后台执行，所有角色（含管理员）均不能提交业务写入。管理员可以恢复。':'冻结仅作用于当前浏览器演示，不代表权限控制。')+'</p><div class="box">'+table(['写入状态','变更日','理由'],[[A.locked(s)?'已冻结':'开放',c?.date||'',c?.note||'']])+'</div>'+(writable?btn('sysControl'):'')+admForm()+(serverMode&&role==='admin'?'<section class="box"><h2>操作日志</h2><p>仅当前工作区最近 200 笔已提交操作。旧记录不会补写操作人。</p><button type="button" data-access="audit">查看操作日志</button><div id="audit-rows"></div></section>':'');return;}
+ if(k==='integration'){page.innerHTML=head+'<div class="box"><span class="tag">仅本机只读试验</span><p>本机服务需配置独立接口口令。默认只开放 GET /integrations/v1/summary。另行授权后可分页调用 GET /integrations/v1/receipts，只读取本工作区已部分或全部复核的入库单。接口不返回人员、仓库或备注，不能写入。</p><p>未连接秦丝、第三方应用、回调或正式开放平台。</p></div>';return;}
+ const docs=s.receipts||[];
+ page.innerHTML=head+'<div class="box"><span class="tag">本地打印与虚拟队列 · 未连接云服务</span><p>选择本演示的生产入库单，可预览并按浏览器方式打印或保存 PDF。</p>'+options('生产入库单','printRef',docs.map(d=>[d.id,d.id+' · '+d.sku]))+'<div class="top-actions"><button data-slip="preview">预览选中单据</button> <button data-slip="print">普通打印</button></div><div id="slip-preview"></div></div>'+pqDraw();
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='pattern-start')patternStart=e.target.value;
+ else if(e.target.id==='pattern-end')patternEnd=e.target.value;
+ else return;
+ document.getElementById('rows').innerHTML=patternStart&&patternEnd&&patternStart>patternEnd?'<p>结束日不能早于起始日。</p>':admRows('patternStats');
+});
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('[data-slip]');if(!btn)return;
+ const d=(s.receipts||[]).find(x=>x.id===page.querySelector('[name="printRef"]')?.value);
+ if(!d){status('请先选择生产入库单。',true);return;}
+ const cfg=A.config(s);
+ const slip='<article class="ticket"><h2>'+esc(cfg.name)+' · 生产入库单</h2><p>演示件，不用于正式业务</p>'+table(['入库单','生产单','商品','仓库','计划入库数','已复核数','状态'],[[d.id,d.no,d.sku,d.warehouse,d.qty,d.posted,d.status]])+'<p>'+esc(cfg.memo)+'</p></article>';
+ page.querySelector('#slip-preview').innerHTML=slip;
+ if(btn.dataset.slip==='print'){document.getElementById('printout').innerHTML=slip;window.print();}
+});
+
+const P=globalThis.erpPrintDemo;
+const pqLabels={pqEnqueue:'创建模拟任务',pqClaim:'领取模拟任务',pqFinish:'登记模拟结果',pqRetry:'重新排队',pqCancel:'取消任务'};
+function pqDraw(){
+ const jobs=P.jobs(s), from=[...(s.receipts||[])].filter(x=>['部分复核','已复核'].includes(x.status)&&x.posted>0);
+ const states={pqClaim:['queued'],pqFinish:['running'],pqRetry:['failed'],pqCancel:['failed','queued']};
+ const source=(name,rows)=>options(name,'ref',rows.map(x=>[x.id,x.id+' · '+(x.doc?.id||x.sku)]));
+ const buttons=A.locked(s)?[]:Object.keys(pqLabels).filter(k=>!serverMode||role==='admin'||(['pqEnqueue','pqRetry','pqCancel'].includes(k)?role==='warehouse':role==='printoperator'));
+ const selected=buttons.includes(mode);
+ let form='';
+ if(selected){
+  const fields=mode==='pqEnqueue'?source('已复核入库单',from)+qty('模拟份数（1 至 5）','qty',1):
+   source('模拟任务',jobs.filter(x=>states[mode].includes(x.status)&&(mode!=='pqRetry'||x.attempts<P.limit)))+
+   (mode==='pqFinish'?options('模拟结果','decision',[['模拟成功','模拟成功'],['模拟失败','模拟失败']])+'<label>失败原因（失败时必填）<input name="note" maxlength="200"></label>':mode==='pqCancel'?inp('取消原因','note'):'');
+  form='<form class="box" data-kind="'+mode+'"><h3>'+pqLabels[mode]+'</h3><div class="fields">'+fields+'</div><button>保存模拟任务</button> <button type="button" class="light" data-mode="">取消</button></form>';
+ }
+ return '<section class="box"><h2>虚拟打印机任务</h2><p>手动领取和记录模拟结果，不发送到真实设备。入队时保存单据快照，每个任务最多处理 3 次。</p><div class="top-actions">'+buttons.map(k=>'<button type="button" data-mode="'+k+'">'+pqLabels[k]+'</button>').join(' ')+'</div>'+form+
+ table(['任务','来源入库单','商品','仓库','入队复核量','份数','当前状态','已处理次数','最后原因'],[...jobs].reverse().map(j=>[j.id,j.doc.id,j.doc.sku,j.doc.warehouse,j.doc.posted,j.copies,P.states[j.status],j.attempts,j.history.at(-1)?.note||'']))+
+ '<h3>处理记录</h3>'+table(['任务','操作编号','业务日','状态','尝试次数','原因'],[...jobs].reverse().flatMap(j=>[...j.history].reverse().map(h=>[j.id,h.id,h.date,P.states[h.status],h.attempt,h.note])))+'</section>';
+}
+
+const implemented=new Set(['生产单','质检单','生产入库','成品入库','成品库存流水',...extraPages,...Object.keys(L.pages),...Object.keys(F.pages),...Object.keys(D.pages),...Object.keys(G.pages),...Object.keys(H.pages),...Object.keys(A.pages)]);
+const menu=document.getElementById('menu'),page=document.getElementById('page'),note=document.getElementById('note');
+function nav(){menu.innerHTML='<button class="nav" data-g="-1" data-item="工作台">工作台</button>'+C.map(([g,items],i)=>'<details '+(i===group?'open':'')+'><summary>'+esc(g)+'</summary>'+items.map(x=>'<button class="nav" aria-current="'+(item===x&&group===i)+'" data-g="'+i+'" data-item="'+esc(x)+'">'+esc(x)+(implemented.has(x)?' <span class="tag">可试</span>':(A.partial[x]?' <span class="tag">部分</span>':''))+'</button>').join('')+'</details>').join('');}
+function show(g,x){group=g;item=x;mode='';query='';note.textContent='';patternStart='';patternEnd='';nav();draw();}
+function table(cols,rows){return '<div class="scroller"><table><thead><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.map(r=>'<tr>'+r.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+cols.length+'">没有匹配的记录</td></tr>')+'</tbody></table></div>';}
+const qty=(label,key,min=0)=>'<label>'+label+'<input required type="number" step="1" min="'+min+'" name="'+key+'"></label>';
+const inp=(label,key,type='text')=>'<label>'+label+'<input required name="'+key+'" type="'+type+'"></label>';
+const select=()=>'<label>关联生产单<select required name="no"><option value="">请选择</option>'+s.orders.map(x=>'<option value="'+esc(x.no)+'">'+esc(x.no+' · '+x.sku)+'</option>').join('')+'</select></label>';
+function receiptSelect(states){return '<label>入库单<select name="ref" required><option value="">请选择</option>'+(s.receipts||[]).filter(d=>states.includes(d.status)).map(d=>'<option value="'+esc(d.id)+'">'+esc(d.id+' · '+d.sku+' · '+d.status+' · 已复核 '+d.posted+'/'+d.qty)+'</option>').join('')+'</select></label>'; }
+function form(k){if(!k)return ''; const fields={order:inp('生产单号','no')+inp('商品款号','sku')+inp('加工厂','factory')+inp('交期','due','date')+qty('计划数量','qty',1),progress:select()+inp('当前工序','stage')+qty('累计完工数','qty'),inspect:select()+qty('本次合格数','good')+qty('本次不合格数','bad')+'<label>异常说明<input name="note"></label>',draft:select()+inp('入库仓库','warehouse')+qty('入库数量','qty',1),review:receiptSelect(['待复核','部分复核'])+qty('本次复核数量','qty',1),revoke:receiptSelect(['草稿','待复核','部分复核','已复核'])+inp('撤销理由','note'),submit:receiptSelect(['草稿'])};return '<form class="box" data-kind="'+k+'"><h2>'+({order:'新建生产单',progress:'登记工序',inspect:'登记质检',draft:'新建入库草稿',review:'复核入库单',revoke:'撤销入库单',submit:'提交入库草稿'}[k])+'</h2><div class="fields">'+fields[k]+'</div><button>保存演示记录</button> <button type="button" class="light" data-mode="">取消</button></form>';}
+const match=(...vals)=>vals.join(' ').toLowerCase().includes(query.trim().toLowerCase());
+const orderRows=()=>s.orders.filter(o=>match(o.no,o.sku,o.factory,o.stage)).map(o=>[o.no,o.sku,o.factory,o.due,o.stage,o.planned,o.done,o.good,o.bad,M.stock(s,o.no)]);
+const find=()=>'<label>筛选<input id="search" placeholder="输入单号、商品或仓库" value="'+esc(query)+'"></label>';
+function reportTable(){if(A.pages[item])return admRows(A.pages[item]);if(H.pages[item])return lgRows(H.pages[item]);if(G.pages[item])return gRows(G.pages[item]);if(D.pages[item])return rdRows(D.pages[item]);if(F.pages[item])return floorRows(F.pages[item]);if(L.pages[item])return linksRows(L.pages[item]);if(extraPages.has(item))return extraRows();if(item==='质检单')return table(['生产单号','合格数','不合格数','异常说明','记录日期'],s.inspections.filter(x=>match(x.no,x.note)).map(x=>[x.no,x.good,x.bad,x.note,x.date]));if(item.includes('入库'))return table(['入库单号','生产单号','商品','仓库','计划入库','曾复核','状态','撤销理由'],(s.receipts||[]).filter(x=>match(x.id,x.no,x.sku,x.warehouse,x.status)).map(x=>[x.id,x.no,x.sku,x.warehouse,x.qty,x.posted,x.status,x.reason||'']));if(item==='成品库存流水')return table(['流水编号','生产单号','商品','仓库','库存增减','业务日期'],[...s.moves,...E.cfg(s).ledger.filter(x=>x.kind==='goods')].filter(x=>match(x.id,x.no,x.sku,x.warehouse)).map(x=>[x.id,x.no,x.sku,x.warehouse,x.qty,x.date]));return table(['单号','商品货号','加工厂','交期','工序','计划','完工','合格','不合格','已入库'],orderRows());}
+function draw(){if(serverMode&&!role){page.innerHTML='';return;}const head='<h1>'+esc(item)+'</h1>';
+ if(A.pages[item]||A.partial[item])return admDraw(A.pages[item]||A.partial[item]);
+ if(H.pages[item])return lgDraw(H.pages[item]);
+ if(G.pages[item])return gDraw(G.pages[item]);
+ if(D.pages[item])return rdDraw(D.pages[item]);
+ if(F.pages[item])return floorDraw(F.pages[item]);
+ if(L.pages[item])return linksDraw(L.pages[item]);
+ if(extraPages.has(item))return extraDraw();
+ if(group===-1){const vals=[['生产单',s.orders.length],['累计完工',s.orders.reduce((a,x)=>a+x.done,0)],['累计合格',s.orders.reduce((a,x)=>a+x.good,0)],['累计入库',s.moves.reduce((a,x)=>a+x.qty,0)]]; page.innerHTML=head+'<p class="sub">生产单 → 工序 → 质检 → 入库提交与复核 → 库存流水</p><div class="box metrics">'+vals.map(([k,v])=>'<div class="metric">'+k+'<strong>'+v+'</strong></div>').join('')+'</div><div class="top-actions"><button data-g="4" data-item="生产单">进入生产单</button><button class="light" data-g="4" data-item="质检单">进入质检单</button><button class="light" data-g="4" data-item="生产入库">进入生产入库</button></div><div class="box tiny">已登记 '+C.reduce((n,[,xs])=>n+xs.length,0)+' 个菜单入口（含版本重复项）。未实现功能明确标注，不会产生记录。</div>';return;}
+ if(!implemented.has(item)){page.innerHTML=head+'<div class="box"><span class="tag">仅登记 · 尚未实现</span><p>已纳入「'+esc(C[group][0])+'」的完整重建范围。此处没有模拟操作或假数据表。</p></div>';return;}
+ const btn=item==='生产单'?'<button data-mode="order">新建生产单</button><button class="light" data-mode="progress">登记工序</button>':item==='质检单'?'<button data-mode="inspect">登记质检</button>':item.includes('入库')?'<button data-mode="draft">新建草稿</button><button class="light" data-mode="submit">提交复核</button><button class="light" data-mode="review">复核</button><button class="light" data-mode="revoke">撤销</button>':'';
+ page.innerHTML=head+'<p class="sub">当前浏览器的演示记录</p><div class="top-actions">'+btn+'</div>'+form(mode)+'<div class="box">'+find()+'<div id="rows">'+reportTable()+'</div></div>';
+}
+document.addEventListener('click',e=>{const n=e.target.closest('button');if(!n)return;if(n.dataset.item!==undefined)show(Number(n.dataset.g),n.dataset.item); else if(n.dataset.mode!==undefined){mode=n.dataset.mode;draw();if(mode)page.querySelector('form input,form select')?.focus();}});
+document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;document.getElementById('rows').innerHTML=item==='纸样统计'&&patternStart&&patternEnd&&patternStart>patternEnd?'<p>结束日不能早于起始日。</p>':reportTable();}});
+const access=document.getElementById('access');
+function status(text,bad=false){note.className=bad?'error':'';note.textContent=text;}
+function sessionBox(){
+ if(!serverMode)return;
+ menu.hidden=!role;
+ access.innerHTML=role?'<div class="box top-actions"><span>本机数据库 · '+esc(workspace)+' · '+esc(({printoperator:'虚拟打印操作员',financeReviewer:'财务审批',cashier:'测试出纳',designer:'研发',reviewer:'审批',samplekeeper:'样衣管理',operator:'报工',finance:'财务验收',admin:'管理员',planner:'计划',quality:'质检',warehouse:'仓库',buyer:'采购',reader:'只读'}[role]||role))+(actor?' · '+esc(actor):' · 共用岗位口令')+'</span><button class="light" type="button" data-access="refresh">刷新数据</button><button class="light" type="button" data-access="logout">退出本机测试</button></div>':
+ '<form id="api-login" class="box"><h1>连接本机测试后台</h1><p class="sub">输入此测试后台配置的个人或角色口令。不要使用原系统账号或真实密码；口令只留在当前页面内存。</p><label>测试口令<input name="key" type="password" required autocomplete="off"></label><button>连接</button></form>';
+}
+async function request(url,body){
+ const headers={authorization:'Bearer '+credential};
+ if(body)headers['content-type']='application/json';
+ const r=await fetch(url,{method:body?'POST':'GET',headers,body:body?JSON.stringify(body):undefined,cache:'no-store'});
+ const data=await r.json();if(!r.ok){const e=Error(data.error||'后台请求失败');e.http=r.status;throw e;}return data;
+}
+async function refresh(){
+ const d=await request('/state');s=d.state;revision=d.version;
+}
+function clearSession(){
+ credential='';role='';workspace='';actor='';revision=0;s=M.sample();group=-1;item='工作台';mode='';query='';patternStart='';patternEnd='';document.getElementById('printout').replaceChildren();sessionBox();draw();
+}
+document.addEventListener('click',async e=>{
+ const hit=e.target.closest('[data-access]');if(!hit||loading)return;
+ if(hit.dataset.access==='logout'){clearSession();status('已退出本机测试');return;}
+ loading=true;
+ try{
+  if(hit.dataset.access==='audit'){
+   const d=await request('/audit'),target=page.querySelector('#audit-rows');
+   if(target){target.innerHTML=table(['操作编号','操作账号','岗位','动作','提交时间（UTC）','版本'],d.entries.map(x=>[x.id,x.actor||'未标个人账号',x.role,x.kind,x.stamp,x.version]));status('已读取当前工作区操作日志');}
+  }else{await refresh();draw();status('已更新到数据库的最新状态');}
+ }
+ catch(err){if(err.http===401)clearSession();status(err.message,true);}
+ finally{loading=false;}
+});
+document.addEventListener('submit',async e=>{
+ if(e.target.id==='api-login'){
+  e.preventDefault();if(loading)return;loading=true;
+  credential=String(new FormData(e.target).get('key')||'');e.target.reset();
+  try{const d=await request('/session');await refresh();role=d.role;workspace=d.workspace;actor=d.actor||'';sessionBox();nav();draw();status('已连接本机测试数据库');}
+  catch(err){clearSession();status(err.message,true);}
+  finally{loading=false;}return;
+ }
+ if(!e.target.matches('form[data-kind]'))return;
+ e.preventDefault();if(loading)return;loading=true;
+ const v=Object.fromEntries(new FormData(e.target));for(const k of Object.keys(v))v[k]=v[k].trim();
+ const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);const k=e.target.dataset.kind;
+ const operation={...v,id,kind:k,date:new Date().toISOString().slice(0,10)};
+ if(e.target.dataset.type)operation.type=e.target.dataset.type;
+ const button=e.target.querySelector('button');if(button)button.disabled=true;
+ let committed=false;
+ try{
+  if(serverMode){await request('/actions',{version:revision,action:operation});committed=true;await refresh();}
+  else{if(A.locked(get())&&k!=='sysControl')throw Error('工作区已冻结写入');const next=P.kinds.has(k)?P.apply(get(),operation):A.kinds.has(k)?A.apply(get(),operation):['master','flow'].includes(k)?E.update(get(),operation):L.kinds.has(k)?L.update(get(),operation):F.kinds.has(k)?F.update(get(),operation):D.kinds.has(k)?D.change(get(),operation):G.kinds.has(k)?G.apply(get(),operation):H.kinds.has(k)?H.apply(get(),operation):M.apply(get(),operation);localStorage.setItem(K,JSON.stringify(next));s=next;}
+  mode='';draw();status(serverMode?'已保存到本机测试数据库':'已保存演示记录');
+ }catch(err){
+  if(committed){mode='';draw();status('后台已保存，但刷新失败；请刷新数据，不要重复录入。',true);}
+  else if(err.http===409){try{await refresh();mode='';draw();status('数据已改变，已刷新；请重新核对后再录入。',true);}catch(e2){status(e2.message,true);}}
+  else if(err.http===401){clearSession();status('测试口令无效或已更换，请重新连接。',true);}
+  else status(err.message,true);
+ }finally{loading=false;if(button)button.disabled=false;}
+});
+
+sessionBox();nav();draw();
+</script></html>

@@ -1,0 +1,15 @@
+const A=require('node:assert/strict'); require('./model.js'); require('./extended.js'); require('./production-links.js');
+const M=globalThis.erpModel,L=globalThis.erpLinks;let s=M.sample(),i=0;
+const act=(kind,x)=>{s=L.update(s,{id:'x'+(++i),kind,date:'2026-12-03',...x});return L.store(s)[kind].at(-1);};
+const b=act('bom',{sku:'样品款 A',material:'M-001',milli:1500,waste:1000});A.equal(L.materialRequirement(s,b).need,198);
+A.throws(()=>act('bom',{sku:'样品款 A',material:'M-001',milli:1500,waste:1000}));
+const d=act('outsource',{no:'DEMO-1001',supplier:'S-001',stage:'缝制',qty:30,cents:225});
+A.throws(()=>act('recovery',{ref:d.id,good:29,bad:2,note:'演示'}));
+A.throws(()=>act('recovery',{ref:d.id,good:0,bad:2}));
+const r=act('recovery',{ref:d.id,good:20,bad:5,note:'演示瑕疵'});
+act('recovery',{ref:d.id,good:5,bad:0});
+const a=act('reconcile',{ref:r.id});A.equal(a.cents,4500);
+A.throws(()=>act('reconcile',{ref:r.id}));
+const p=act('piece',{no:'DEMO-1001',worker:'DEMO-01',stage:'整烫',qty:40,cents:120});A.equal(p.amount,4800);
+A.throws(()=>act('piece',{no:'DEMO-1001',worker:'DEMO-02',stage:'整烫',qty:21,cents:120}));
+A.equal(s.moves.length,0);console.log('PASS BOM loss calculation, outsourcing, split recovery caps, settlement provenance and piecework limits, no inventory/real payment.');
