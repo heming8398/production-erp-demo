@@ -1,0 +1,39 @@
+name: rebuild-demo-html
+
+# 构建产物（生产ERP-独立演示-v15.html，约 97KB 单行）由 build.cjs 生成。
+# 源码变更后自动重建并回写，避免仓库里的成品与源码不一致。
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.in.html
+      - build.cjs
+      - "*.js"
+      - package.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 构建独立演示 HTML
+        run: node build.cjs
+      - name: 回写构建产物
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "生产ERP-独立演示-v15.html"
+          if git diff --staged --quiet; then
+            echo "产物无变化"
+          else
+            git commit -m "chore: rebuild demo html [skip ci]"
+            git push
+          fi
