@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#16253d;font:15px system-ui,sans-serif}header{background:#0f213d;color:#fff;padding:21px clamp(16px,4vw,42px);display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:21px}header span{font-size:12px;color:#c3d6ef}aside{background:#fff;border-right:1px solid #dce5f1;padding:16px;max-height:calc(100vh - 68px);overflow:auto}main{padding:clamp(13px,3vw,31px);min-width:0}.layout{display:grid;grid-template-columns:235px minmax(0,1fr)}.tag{display:inline-block;border-radius:18px;background:#eaf2ff;color:#174ec0;padding:4px 9px;font-size:12px}.notice,.box{background:white;border:1px solid #dce5f1;border-radius:12px;padding:16px;margin:0 0 14px}.notice{border-left:4px solid #e6ab3e;color:#5b400d}.nav{display:block;width:100%;text-align:left;padding:8px 9px;background:transparent;color:#243750;margin:3px 0}.nav[aria-current=true]{background:#e6efff;color:#174ec0;font-weight:700}summary{padding:8px 0;cursor:pointer;font-weight:650}button{font:inherit;border:0;border-radius:7px;padding:9px 15px;background:#255ed1;color:white;cursor:pointer}button:hover{filter:brightness(.93)}button.light{background:#dce8fb;color:#19418e}h1{font-size:26px;margin:0 0 8px}h2{font-size:17px;margin-top:0}.sub{color:#576b82;margin:0 0 16px}.metrics,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px}.metric{background:#eef4ff;border-radius:8px;padding:12px;color:#325079}.metric strong{display:block;font-size:24px;color:#183968}label{display:grid;gap:5px;font-size:13px;font-weight:600}input,select{width:100%;border:1px solid #b6c7df;border-radius:7px;padding:9px;font:inherit;min-height:42px;color:#142942;background:white}form button{margin-top:12px}.scroller{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{text-align:left;border-bottom:1px solid #e0e8f3;padding:9px;font-size:13px}th{color:#4d6382;background:#f4f7fc}#note{font-weight:650;color:#194c29;padding:0 0 8px}#note.error{color:#a32427}.top-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tiny{font-size:12px;color:#687b93}a{color:#174ec0}@media(max-width:760px){.layout{display:block}aside{max-height:190px;border:0;border-bottom:1px solid #dce5f1}header{padding:14px}header strong{font-size:17px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}}
 .ticket{border:1px solid #333;padding:12px;margin:10px;break-inside:avoid}#printout{display:none}@media print{body>*:not(#printout){display:none!important}#printout{display:block;color:black}}
-</style>
+.upg-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff7e6;border:1px solid #f0d089;color:#7a4a06;border-radius:12px;padding:9px 14px;margin:0 0 12px;font-size:13px}.upg-strip b{color:#8a4b00}.upg-strip a{display:inline-block;background:#e6ab3e;color:#3a2400;font-weight:700;padding:6px 14px;border-radius:8px;text-decoration:none;font-size:13px}.upg-strip a:hover{filter:brightness(.95)}</style>
 <header><strong>生产 ERP 工作台</strong></header><div class="layout"><aside id="menu" aria-label="业务模块"></aside><main><div class="notice">仅使用虚构数据。菜单来自网页版功能盘点；只有标为「可试」的流程已实现。只用虚构数据；独立 HTML 保存到浏览器，通过本机服务打开才写入测试数据库。秦丝已实测单件全量入库复核和撤销；其余未单列实测的规则仅为独立演示。</div><div id="access"></div><div id="note" role="status"></div><div id="page"></div></main></div>
 <div id="printout"></div>
 <script>globalThis.erpCatalog=[["研发管理（专业版）",["商品企划","设计款管理","样衣挑款","打样需求"]],["研发管理（旗舰版）",["商品企划","企划看板","设计款管理","版单管理","IE核价表","款式进度看板","样衣借还","样衣盘点","样衣库存(新)","样衣借还(新)","样衣盘点(新)"]],["商品管理",["商品信息","成品入库","成品出库","成品调拨","成品盘点","成品库存流水"]],["物料管理",["物料信息","用料中心","物料采购","物料发货","物料采购退货","物料发料","物料领料","领料退料","物料回料","物料入库","物料出库","物料盘点","物料调拨","物料库存流水"]],["生产跟进",["生产请求单","生产计划单","生产单","生产排产","生产入库","次品返厂","生产出库","出库退货","工序外发管理","裁床编菲","质检单","次品返修","工序外发返修","外发回收记录"]],["财务对账",["供应商对账","费用结算","薪资计件","账户流水","员工代付","费用预支","费用报销"]],["报表分析",["生产明细","生产报表","生产成本报表","同款色码汇总","逾期未出统计","逾期入库统计","成品入库报表","出货分析报表","生产监控大屏","版单工序报表","外发回收报表","生产工序报表","物料调拨报表","生产采购报表","物料采购报表","物料领料报表","物料入库报表","物料出库报表","菲票统计","质检统计","纸样统计"]],["基础设置",["供应商管理","客户管理","仓库管理","单据云打印","开放平台","系统配置","系统控制","版本信息"]]];
@@ -971,7 +971,7 @@ async function refresh(){
  const d=await request('/state');s=d.state;revision=d.version;
 }
 function clearSession(){
- credential='';role='';workspace='';actor='';revision=0;s=M.sample();group=-1;item='工作台';mode='';query='';patternStart='';patternEnd='';document.getElementById('printout').replaceChildren();sessionBox();draw();
+ credential='';role='';workspace='';actor='';revision=0;s=M.sample();group=-1;item='工作台';mode='';query='';patternStart='';patternEnd='';document.getElementById('printout').replaceChildren();var _ug=document.getElementById('upg-strip');if(_ug)_ug.remove();if(typeof trialEnd!=='undefined'){trialEnd='';tenantPlan='';}sessionBox();draw();
 }
 document.addEventListener('click',async e=>{
  const hit=e.target.closest('[data-access]');if(!hit||loading)return;
@@ -1013,6 +1013,39 @@ document.addEventListener('submit',async e=>{
   else status(err.message,true);
  }finally{loading=false;if(button)button.disabled=false;}
 });
+// —— 试用自举：URL 带 ?key= 令牌直接进入系统，并显示升级入口 ——
+var trialEnd='',tenantPlan='',tenantName='';
+(function bootFromKey(){
+ let uk='';
+ try{uk=new URL(location.href).searchParams.get('key')||'';}catch(e){}
+ if(!uk)return;
+ credential=uk;
+ try{history.replaceState(null,'','/demo');}catch(e){}
+ request('/session').then(async function(d){
+  role=d.role;workspace=d.workspace;actor=d.actor||'';trialEnd=d.trial_end||'';tenantPlan=d.plan||'';tenantName=d.tenant||'';
+  await refresh();sessionBox();nav();draw();upgradeStrip();relabelBar();
+ }).catch(function(e){credential='';status(e.message,true);});
+})();
+function upgradeStrip(){
+ const host=document.getElementById('access');
+ if(!host)return;
+ const old=document.getElementById('upg-strip');
+ if(old)old.remove();
+ if(!serverMode||!role||tenantPlan==='paid'||!trialEnd)return;
+ const days=Math.max(0,Math.ceil((new Date(trialEnd+'T23:59:59')-Date.now())/864e5));
+ const box=document.createElement('div');
+ box.id='upg-strip';box.className='upg-strip';
+ box.innerHTML='<span>当前为 <b>试用版</b> · 有效期至 '+esc(trialEnd)+' · 剩余 <b>'+days+'</b> 天</span>'+
+  '<a href="/upgrade.html?key='+encodeURIComponent(credential)+'">升级为正式版 →</a>';
+ host.insertBefore(box,host.firstChild);
+}
+function relabelBar(){
+ if(!tenantPlan)return;
+ const host=document.getElementById('access');if(!host)return;
+ const b=host.querySelector('[data-access=logout]');if(b)b.textContent='退出登录';
+ const sp=host.querySelector('.top-actions span');
+ if(sp){let t=String(sp.textContent).replace('本机数据库','企业库');if(tenantName)t=t.replace(workspace,tenantName);sp.textContent=t;}
+}
 
 sessionBox();nav();draw();
 </script></html>
