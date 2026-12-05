@@ -2,6 +2,7 @@ node_modules/
 demo-data/
 .env
 .env.*
+erp.env
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
@@ -9,4 +10,5 @@ demo-data/
 *.db-wal
 *.db-shm
 *.zip
+*.bak*
 .DS_Store
