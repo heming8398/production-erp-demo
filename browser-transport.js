@@ -16,7 +16,7 @@ async function refresh(){
  const d=await request('/state');s=d.state;revision=d.version;
 }
 function clearSession(){
- credential='';role='';workspace='';actor='';revision=0;s=M.sample();group=-1;item='工作台';mode='';query='';patternStart='';patternEnd='';document.getElementById('printout').replaceChildren();sessionBox();draw();
+ credential='';role='';workspace='';actor='';revision=0;s=M.sample();group=-1;item='工作台';mode='';query='';patternStart='';patternEnd='';document.getElementById('printout').replaceChildren();var _ug=document.getElementById('upg-strip');if(_ug)_ug.remove();if(typeof trialEnd!=='undefined'){trialEnd='';tenantPlan='';}sessionBox();draw();
 }
 document.addEventListener('click',async e=>{
  const hit=e.target.closest('[data-access]');if(!hit||loading)return;
@@ -58,3 +58,36 @@ document.addEventListener('submit',async e=>{
   else status(err.message,true);
  }finally{loading=false;if(button)button.disabled=false;}
 });
+// —— 试用自举：URL 带 ?key= 令牌直接进入系统，并显示升级入口 ——
+var trialEnd='',tenantPlan='',tenantName='';
+(function bootFromKey(){
+ let uk='';
+ try{uk=new URL(location.href).searchParams.get('key')||'';}catch(e){}
+ if(!uk)return;
+ credential=uk;
+ try{history.replaceState(null,'','/demo');}catch(e){}
+ request('/session').then(async function(d){
+  role=d.role;workspace=d.workspace;actor=d.actor||'';trialEnd=d.trial_end||'';tenantPlan=d.plan||'';tenantName=d.tenant||'';
+  await refresh();sessionBox();nav();draw();upgradeStrip();relabelBar();
+ }).catch(function(e){credential='';status(e.message,true);});
+})();
+function upgradeStrip(){
+ const host=document.getElementById('access');
+ if(!host)return;
+ const old=document.getElementById('upg-strip');
+ if(old)old.remove();
+ if(!serverMode||!role||tenantPlan==='paid'||!trialEnd)return;
+ const days=Math.max(0,Math.ceil((new Date(trialEnd+'T23:59:59')-Date.now())/864e5));
+ const box=document.createElement('div');
+ box.id='upg-strip';box.className='upg-strip';
+ box.innerHTML='<span>当前为 <b>试用版</b> · 有效期至 '+esc(trialEnd)+' · 剩余 <b>'+days+'</b> 天</span>'+
+  '<a href="/upgrade.html?key='+encodeURIComponent(credential)+'">升级为正式版 →</a>';
+ host.insertBefore(box,host.firstChild);
+}
+function relabelBar(){
+ if(!tenantPlan)return;
+ const host=document.getElementById('access');if(!host)return;
+ const b=host.querySelector('[data-access=logout]');if(b)b.textContent='退出登录';
+ const sp=host.querySelector('.top-actions span');
+ if(sp){let t=String(sp.textContent).replace('本机数据库','企业库');if(tenantName)t=t.replace(workspace,tenantName);sp.textContent=t;}
+}

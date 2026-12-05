@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>升级为正式版 - 内衣工厂 ERP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1729;color:#e7eefb;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+a{color:#5aa6ff;text-decoration:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 20px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(148,178,214,.16);flex-wrap:wrap}
+.top b{font-size:15px}
+.chip{font-size:12.5px;color:#9fb3cd}
+.chip em{color:#f0b64b;font-style:normal;font-weight:600}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 18px 60px}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;font-size:13px;color:#8aa2c0}
+.steps span{padding:6px 12px;border-radius:999px;border:1px solid rgba(148,178,214,.22)}
+.steps span.on{background:rgba(52,211,166,.14);border-color:rgba(52,211,166,.4);color:#8ff0d2;font-weight:600}
+h1{font-size:22px;margin:0 0 6px}
+.sub{color:#93a8c4;font-size:13.5px;margin:0 0 20px}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.plan{border:1px solid rgba(148,178,214,.2);border-radius:14px;padding:16px;background:rgba(255,255,255,.035);cursor:pointer;transition:.16s}
+.plan:hover{border-color:rgba(52,211,166,.4)}
+.plan.on{border-color:#34d3a6;background:rgba(52,211,166,.1);box-shadow:0 12px 30px -20px rgba(52,211,166,.9)}
+.plan h3{margin:0 0 6px;font-size:15px}
+.plan .price{font-size:24px;font-weight:800;letter-spacing:-.5px}
+.plan .price s{text-decoration:none;font-size:13px;font-weight:500;color:#8aa2c0}
+.plan p{margin:8px 0 0;font-size:12.5px;color:#93a8c4;line-height:1.6}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+.card{border:1px solid rgba(148,178,214,.2);border-radius:16px;background:#0f1f36;padding:18px}
+.card h3{margin:0 0 12px;font-size:15px}
+label{display:block;font-size:12.5px;color:#93a8c4;margin:0 0 5px;font-weight:600}
+input,textarea,select{width:100%;background:#0a1728;border:1px solid rgba(148,178,214,.26);border-radius:10px;color:#e7eefb;padding:10px 12px;font:inherit;font-size:14px;outline:none;margin-bottom:12px}
+input:focus,textarea:focus,select:focus{border-color:#34d3a6}
+textarea{min-height:64px;resize:vertical}
+button{border:0;border-radius:10px;background:linear-gradient(135deg,#37e0b0,#1fb98d);color:#04241b;font-weight:700;font-size:15px;padding:12px 20px;cursor:pointer;width:100%}
+button:disabled{opacity:.55;cursor:default}
+button.ghost{background:rgba(255,255,255,.08);color:#dbe9fa;font-weight:600}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;border-radius:14px;background:#fff;margin-bottom:12px}
+.qrbox img{width:220px;height:220px;display:block;border-radius:8px}
+.qrbox .amt{color:#0f213f;font-weight:800;font-size:20px}
+.big{font-size:26px;font-weight:800;color:#7fe9c9;letter-spacing:-.5px}
+.hint{font-size:12.5px;color:#8aa2c0;line-height:1.7;margin:0}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px dashed rgba(148,178,214,.16)}
+.kv:last-child{border:0}
+.kv span{color:#93a8c4}
+.ok{background:rgba(52,211,166,.12);border:1px solid rgba(52,211,166,.35);color:#8ff0d2;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.7;margin-bottom:14px}
+.err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#fca5a5;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid rgba(148,178,214,.14);white-space:nowrap}
+th{color:#8aa2c0;font-weight:600}
+.pill{font-size:12px;padding:2px 9px;border-radius:999px}
+.p-wait{background:rgba(240,182,75,.16);color:#f3c877}
+.p-paid{background:rgba(52,211,166,.16);color:#7fe9c9}
+.p-rej{background:rgba(239,68,68,.16);color:#fca5a5}
+.hide{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.plans{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div><b>升级为正式版</b></div>
+  <div class="chip" id="chip">读取试用状态…</div>
+  <div><a href="/demo" id="back">← 返回系统</a></div>
+</div>
+<div class="wrap">
+  <div class="err" id="err"></div>
+  <div class="steps"><span class="on" id="s1">① 选套餐</span><span id="s2">② 扫码付款</span><span id="s3">③ 通知平台开通</span></div>
+
+  <div id="step1">
+    <h1>选择正式版时长</h1>
+    <p class="sub">付费后不再受试用期限制，数据、账号、模块全部保留。价格由平台综管后台统一维护。</p>
+    <div class="plans" id="plans"></div>
+    <button id="create">生成缴费单</button>
+    <p class="hint" id="offHint"></p>
+  </div>
+
+  <div id="step2" class="hide">
+    <div class="grid">
+      <div class="card">
+        <h3>扫码付款</h3>
+        <div class="qrbox">
+          <img id="qr" alt="收款二维码">
+          <div class="amt" id="qrAmt">¥0</div>
+        </div>
+        <p class="hint" id="chInfo"></p>
+        <p class="hint" style="margin-top:8px">付款时备注订单号更稳妥；平台确认到账后自动开通。</p>
+      </div>
+      <div class="card">
+        <h3>订单信息</h3>
+        <div class="kv"><span>订单号</span><b id="oNo">—</b></div>
+        <div class="kv"><span>套餐</span><b id="oPlan">—</b></div>
+        <div class="kv"><span>应付金额</span><b class="big" id="oAmt">¥0</b></div>
+        <div class="kv"><span>缴费渠道</span><b id="oCh">—</b></div>
+        <h3 style="margin-top:16px">付款后通知平台</h3>
+        <label>付款人 / 微信支付宝昵称</label><input id="holder" placeholder="例如：何先生 或 尾号 8823">
+        <label>备注（选填）</label><input id="remark" placeholder="例如：已转账，请开通 1 年">
+        <button id="declare">我已完成付款，提交开通申请</button>
+        <button class="ghost" id="cancelOrder" style="margin-top:8px">放弃这一单，重新选套餐</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="step3" class="hide">
+    <div class="ok" id="doneMsg"></div>
+    <p class="hint">平台综管确认到账后，你的企业会自动转为正式版，刷新系统即可看到「已开通」。</p>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>我的升级记录</h3>
+    <div id="orders"><p class="hint">暂无记录</p></div>
+  </div>
+</div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var token=(function(){var u=new URL(location.href).searchParams.get('key');return u||localStorage.getItem('erp_token')||''})();
+var state={plans:[],channels:[],orders:[],planId:null,channelId:null,order:null};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function say(m){var e=$('#err');e.textContent=m;e.style.display='block'}
+function clearSay(){$('#err').style.display='none'}
+function api(p,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json','Authorization':'Bearer '+token},opt.headers||{});return fetch(p,opt).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'请求失败');return d})})}
+function money(n){return '¥'+Number(n||0).toLocaleString('zh-CN')}
+
+async function load(){
+ try{
+  var d=await api('/api/upgrade/info');
+  state.plans=d.plans||[];state.channels=d.channels||[];state.orders=d.orders||[];
+  var t=d.tenant||{};
+  if(t.plan==='paid'){
+   $('#chip').innerHTML='当前已是 <em style="color:#7fe9c9">正式版</em>'+(t.trial_end?' · 服务至 '+esc(String(t.trial_end).slice(0,10)):'');
+  }else{
+   var days=Math.max(0,Math.ceil((new Date(String(t.trial_end||'')+'T23:59:59')-Date.now())/864e5))||0;
+   $('#chip').innerHTML='企业：'+esc(t.name)+' · 试用到期 <em>'+esc(String(t.trial_end||'—').slice(0,10))+'</em> · 剩余 <em>'+days+' 天</em>';
+  }
+  if(!state.plans.length){$('#plans').innerHTML='<p class="hint">平台还没有配置套餐，请联系综管。</p>';$('#create').disabled=true;return}
+  state.planId=state.plans[0].id;
+  $('#plans').innerHTML=state.plans.map(function(p){
+   return '<div class="plan'+(p.id===state.planId?' on':'')+'" data-pid="'+p.id+'"><h3>'+esc(p.name)+'</h3><div class="price">'+money(p.price)+' <s>/ '+p.months+' 个月</s></div><p>'+esc(p.desc||'')+'</p></div>'
+  }).join('');
+  document.querySelectorAll('.plan').forEach(function(el){el.onclick=function(){state.planId=Number(el.dataset.pid);document.querySelectorAll('.plan').forEach(function(x){x.classList.remove('on')});el.classList.add('on')}});
+  if(!state.channels.length){$('#offHint').textContent='平台尚未配置可用的缴费渠道，请联系综管在「收费设置」里添加。';$('#create').disabled=true;}
+  renderOrders();
+ }catch(e){say(e.message)}
+}
+function renderOrders(){
+ var list=(state.orders||[]).filter(function(o){return o.status!=='cancelled'});
+ if(!list.length){$('#orders').innerHTML='<p class="hint">暂无记录</p>';return}
+ var st={pending:['待确认','p-wait'],paid:['已开通','p-paid'],rejected:['已驳回','p-rej']};
+ $('#orders').innerHTML='<table><thead><tr><th>订单号</th><th>套餐</th><th>金额</th><th>渠道</th><th>状态</th><th>申请时间</th></tr></thead><tbody>'+
+ list.map(function(o){var s=st[o.status]||[o.status,''];return '<tr><td>'+esc(o.no)+'</td><td>'+esc(o.plan_name)+'</td><td>'+money(o.amount)+'</td><td>'+esc(o.channel_name||'')+'</td><td><span class="pill '+s[1]+'">'+s[0]+'</span></td><td>'+esc(o.created_at||'')+'</td></tr>'}).join('')+'</tbody></table>';
+}
+
+$('#create').onclick=async function(){
+ clearSay();var btn=this;btn.disabled=true;btn.textContent='生成中…';
+ try{
+  var ch=state.channels[0];
+  var d=await api('/api/upgrade/orders',{method:'POST',body:JSON.stringify({plan_id:state.planId,channel_id:ch?ch.id:0,contact:''})});
+  state.order=d.order;state.channel=d.channel;
+  $('#qr').src=d.channel.qr||'';$('#qrAmt').textContent=money(d.order.amount);
+  $('#chInfo').innerHTML=esc(d.channel.name)+' · '+esc(d.channel.account||'')+(d.channel.note?'<br>'+esc(d.channel.note):'');
+  $('#oNo').textContent=d.order.no;$('#oPlan').textContent=d.order.plan_name+'（'+d.order.months+' 个月）';
+  $('#oAmt').textContent=money(d.order.amount);$('#oCh').textContent=d.channel.name;
+  $('#step1').classList.add('hide');$('#step2').classList.remove('hide');$('#step3').classList.add('hide');
+  $('#s1').classList.remove('on');$('#s2').classList.add('on');
+  window.scrollTo(0,0);
+ }catch(e){say(e.message)}
+ finally{btn.disabled=false;btn.textContent='生成缴费单'}
+};
+
+$('#declare').onclick=async function(){
+ clearSay();var btn=this;btn.disabled=true;btn.textContent='提交中…';
+ try{
+  await api('/api/upgrade/orders/'+state.order.id+'/declare',{method:'POST',body:JSON.stringify({holder:$('#holder').value.trim(),note:$('#remark').value.trim()})});
+  $('#step2').classList.add('hide');$('#step3').classList.remove('hide');$('#s2').classList.remove('on');$('#s3').classList.add('on');
+  $('#doneMsg').innerHTML='开通申请已提交：订单 <b>'+esc(state.order.no)+'</b>，金额 <b>'+money(state.order.amount)+'</b>。<br>平台综管确认到账后即开通正式版，通常 10 分钟内处理。';
+  await load();
+ }catch(e){say(e.message)}
+ finally{btn.disabled=false;btn.textContent='我已完成付款，提交开通申请'}
+};
+
+$('#cancelOrder').onclick=function(){
+ fetch('/api/upgrade/orders/'+state.order.id+'/declare',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({note:'用户放弃本单，重新选择套餐'})}).catch(function(){});
+ $('#step2').classList.add('hide');$('#step1').classList.remove('hide');$('#s2').classList.remove('on');$('#s1').classList.add('on');
+};
+
+$('#back').href=token?('/demo?key='+encodeURIComponent(token)):'/login.html';
+if(!token){say('未检测到登录状态，请先登录企业账号。')}
+else load();
+</script>
+</body>
+</html>

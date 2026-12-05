@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平台总后台 - 生产 ERP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b1a33,#12386b 60%,#1e5aa8);padding:24px}
+.login .card{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:26px 22px}
+h1{font-size:18px;margin:6px 0 4px;text-align:center}
+p.sub{text-align:center;color:#64748b;font-size:13px;margin:0 0 16px}
+input{width:100%;height:42px;border:1px solid #dbe1ea;border-radius:10px;padding:0 12px;font-size:14px;outline:none;margin-bottom:11px}
+button{height:40px;border:0;border-radius:10px;background:#1e5aa8;color:#fff;font-weight:600;font-size:14px;cursor:pointer;padding:0 16px}
+button.sm{height:32px;font-size:12px;border-radius:8px;padding:0 10px}
+button.ghost{background:#e2e8f0;color:#0f172a}
+button.danger{background:#ef4444}button.ok{background:#16a34a}
+.err{display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
+header{background:#0b1a33;color:#fff;padding:13px 18px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:15px}
+.wrap{max-width:1300px;margin:0 auto;padding:16px 18px 40px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:12px;padding:13px 15px;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.stat .k{font-size:12px;color:#64748b}.stat .v{font-size:21px;font-weight:700;margin-top:3px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.tab{padding:7px 14px;border-radius:999px;background:#e2e8f0;font-size:13px;color:#334155;cursor:pointer}
+.tab.on{background:#1e5aa8;color:#fff}
+.panel{background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.08);padding:12px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid #eef2f7;text-align:left;white-space:nowrap}
+th{background:#f8fafc;color:#64748b}
+.pill{padding:2px 8px;border-radius:999px;font-size:12px}
+.pill.on{background:#dcfce7;color:#15803d}.pill.off{background:#fee2e2;color:#b91c1c}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:40}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:20px}
+.mbox h3{margin:0 0 12px;font-size:16px}
+.acts{display:flex;gap:8px;margin-top:6px}.acts button{flex:1}
+#tip{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+#tip.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+  <div class="card">
+    <div style="text-align:center;font-size:28px">🛰️</div>
+    <h1>平台总后台</h1>
+    <p class="sub">跨企业查看全部生产数据 · 仅超管</p>
+    <div class="err" id="lerr"></div>
+    <form id="lf">
+      <input name="username" value="super" autocomplete="username" placeholder="超管账号">
+      <input name="password" type="password" autocomplete="current-password" placeholder="密码">
+      <button style="width:100%;height:44px" type="submit">登 录</button>
+    </form>
+    <p style="text-align:center;margin:12px 0 0"><a href="/login.html" style="font-size:13px;color:#64748b;text-decoration:none">← 企业登录入口</a></p>
+  </div>
+</div>
+
+<div id="mainView" style="display:none">
+  <header><b>🛰️ 平台总后台</b><div style="display:flex;align-items:center;gap:12px"><span style="font-size:12px;color:#cbd5e1" id="who"></span><button class="sm ghost" id="passwd">修改密码</button><button class="sm ghost" id="logout">退出</button></div></header>
+  <div class="wrap">
+    <div class="cards" id="cards"></div>
+    <div class="tabs">
+      <span class="tab on" data-tab="tenants">企业列表</span>
+      <span class="tab" data-tab="orders">全部生产单</span>
+      <span class="tab" data-tab="users">全部员工</span>
+      <span class="tab" data-tab="pay">收费设置</span>
+      <span class="tab" data-tab="upgrade">升级订单</span>
+      <button id="newTenant" style="margin-left:auto">＋ 开通企业</button>
+    </div>
+    <div class="panel" id="panel"></div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="mbox">
+  <h3 id="mt">开通企业</h3>
+  <div class="err" id="merr"></div>
+  <form id="mf"></form>
+  <div class="acts"><button class="ghost" type="button" id="cancel">取消</button><button type="button" id="ok">确定</button></div>
+</div></div>
+<div id="tip"></div>
+
+<script>
+var $=function(s){return document.querySelector(s)};
+var state={tab:'tenants',data:null,mode:'new',ctx:null};
+function tip(m){var t=$('#tip');t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on')},2000)}
+function tk(){return localStorage.getItem('erp_token')||''}
+function api(path,opt){opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json','Authorization':'Bearer '+tk()},opt.headers||{});return fetch(path,opt).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||'失败');return d})})}
+
+$('#lf').addEventListener('submit',async function(e){
+ e.preventDefault();var fd=new FormData(e.target),u=String(fd.get('username')||'').trim(),p=String(fd.get('password')||'');
+ var err=$('#lerr');err.style.display='none';
+ try{
+  var r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+  var d=await r.json();if(!r.ok)throw new Error(d.error||'登录失败');
+  if(d.user.role!=='super')throw new Error('该账号不是平台超管');
+  localStorage.setItem('erp_token',d.token);localStorage.setItem('erp_user',JSON.stringify(d.user));enter();
+ }catch(e2){err.textContent=e2.message;err.style.display='block'}
+});
+
+function enter(){$('#loginView').style.display='none';$('#mainView').style.display='block';$('#who').textContent='超级管理员';load()}
+$('#logout').addEventListener('click',function(){localStorage.removeItem('erp_token');location.reload()});
+$('#passwd').addEventListener('click',function(){location.href='/password.html?key='+encodeURIComponent(localStorage.getItem('erp_token')||'')});
+
+async function load(){
+ try{state.data=await api('/api/platform/overview')}
+ catch(e){if(String(e.message).indexOf('授权')>=0||String(e.message).indexOf('超管')>=0){localStorage.removeItem('erp_token');location.reload();return}tip(e.message);return}
+ var s=state.data.sum;
+ $('#cards').innerHTML=[['入驻企业',s.tenants+' 家'],['正常企业',s.active+' 家'],['员工账号',s.users+' 人'],['生产单',s.orders+' 张'],['累计完工',s.done+' 件'],['在库数量',s.stock+' 件']].map(function(a){return '<div class="stat"><div class="k">'+a[0]+'</div><div class="v">'+a[1]+'</div></div>'}).join('');
+ draw();
+}
+document.querySelectorAll('.tab').forEach(function(el){el.addEventListener('click',function(){document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});el.classList.add('on');state.tab=el.dataset.tab;draw()})});
+
+async function draw(){
+ var p=$('#panel');
+ if(state.tab==='tenants'){
+  p.innerHTML='<table><thead><tr><th>ID</th><th>企业名称</th><th>状态</th><th>已开通模块</th><th>试用到期</th><th>员工</th><th>生产单</th><th>累计完工</th><th>操作</th></tr></thead><tbody>'+
+  state.data.tenants.map(function(t){
+   var mods=(t.modules||[]).map(function(m){var f=(state.data.modules||[]).filter(function(x){return x[0]===m})[0];return f?f[1]:m});
+   var trial=t.plan==='paid'?'<span class="pill on">已付费</span>':(t.trial_ended?'<span class="pill off">试用已结束</span>':(t.trial_end?'<span style="color:#b45309">'+esc(t.trial_end)+'</span>':'—'));
+   return '<tr><td>'+t.id+'</td><td>'+esc(t.name)+'</td><td>'+(t.status===1?'<span class="pill on">正常</span>':'<span class="pill off">停用</span>')+'</td><td style="white-space:normal;max-width:240px">'+(mods.join('、')||'—')+'</td><td>'+trial+'</td><td>'+t.users+'</td><td>'+(t.orders==null?'—':t.orders)+'</td><td>'+(t.done==null?'—':t.done)+'</td><td><div style="display:flex;gap:6px;flex-wrap:wrap">'+
+   '<button class="sm ghost" data-act="mods" data-id="'+t.id+'" data-n="'+esc(t.name)+'">模块</button>'+
+   (t.plan==='paid'?'':'<button class="sm ok" data-act="paid" data-id="'+t.id+'" data-n="'+esc(t.name)+'">转正式</button><button class="sm danger" data-act="endtrial" data-id="'+t.id+'">结束试用</button>')+
+   '<button class="sm '+(t.status===1?'danger':'ok')+'" data-act="toggle" data-id="'+t.id+'" data-s="'+t.status+'">'+(t.status===1?'停用':'启用')+'</button>'+
+   '<button class="sm ghost" data-act="pwd" data-id="'+t.id+'" data-n="'+esc(t.name)+'">重置密码</button>'+
+   '<button class="sm danger" data-act="del" data-id="'+t.id+'" data-n="'+esc(t.name)+'">删除</button></div></td></tr>'}).join('')+'</tbody></table>';
+  bind();
+ }else if(state.tab==='orders'){
+  p.textContent='加载中...';var d=await api('/api/platform/orders');
+  p.innerHTML='<table><thead><tr><th>企业</th><th>生产单号</th><th>款号</th><th>工序</th><th>计划</th><th>完工</th><th>合格</th><th>加工厂</th><th>交期</th></tr></thead><tbody>'+
+  d.orders.map(function(o){return '<tr><td>'+esc(o.tenant)+'</td><td>'+esc(o.no)+'</td><td>'+esc(o.sku)+'</td><td>'+esc(o.status||'')+'</td><td>'+o.planned+'</td><td>'+o.done+'</td><td>'+o.good+'</td><td>'+esc(o.factory||'')+'</td><td>'+esc(o.due||'')+'</td></tr>'}).join('')+'</tbody></table>';
+ }else if(state.tab==='pay'){
+  p.textContent='加载中...';await drawPay();
+ }else if(state.tab==='upgrade'){
+  p.textContent='加载中...';await drawUpgrade();
+ }else{
+  p.textContent='加载中...';var u=await api('/api/platform/users');
+  p.innerHTML='<table><thead><tr><th>企业</th><th>账号</th><th>姓名</th><th>岗位</th><th>部门</th><th>手机</th><th>状态</th><th>操作</th></tr></thead><tbody>'+
+  u.users.map(function(x){return '<tr><td>'+esc(x.tenant)+'</td><td>'+esc(x.username)+'</td><td>'+esc(x.real_name||'')+'</td><td>'+esc(x.role)+'</td><td>'+esc(x.department||'')+'</td><td>'+esc(x.phone||'')+'</td><td>'+(x.status===1?'<span class="pill on">正常</span>':'<span class="pill off">停用</span>')+'</td><td><button class="sm '+(x.status===1?'danger':'ok')+'" data-uact="'+(x.status===1?'0':'1')+'" data-uid="'+x.id+'">'+(x.status===1?'停用':'启用')+'</button> <button class="sm danger" data-udel="'+x.id+'" data-uname="'+esc(x.username)+'">删除</button></td></tr>'}).join('')+'</tbody></table>';
+  document.querySelectorAll('[data-uact]').forEach(function(b){b.onclick=async function(){
+   try{await api('/api/platform/users/'+b.dataset.uid+'/status',{method:'POST',body:JSON.stringify({status:Number(b.dataset.uact)})});tip('已更新');draw()}catch(e){tip(e.message)}
+  }});
+  document.querySelectorAll('[data-udel]').forEach(function(b){b.onclick=async function(){
+   if(!confirm('确认删除账号「'+(b.dataset.uname||'')+'」？删除后无法登录，不可恢复。'))return;
+   try{await api('/api/platform/users/'+b.dataset.udel,{method:'DELETE'});tip('账号已删除');draw()}catch(e){tip(e.message)}
+  }});
+ }
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function bind(){
+ document.querySelectorAll('[data-act=toggle]').forEach(function(b){b.onclick=async function(){
+  try{await api('/api/platform/tenants/'+b.dataset.id,{method:'PUT',body:JSON.stringify({status:Number(b.dataset.s)===1?0:1})});tip('已更新');load()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-act=pwd]').forEach(function(b){b.onclick=function(){openModal('pwd',{id:b.dataset.id,name:b.dataset.n})}});
+ document.querySelectorAll('[data-act=mods]').forEach(function(b){b.onclick=function(){
+  var t=state.data.tenants.filter(function(x){return String(x.id)===b.dataset.id})[0];
+  openModal('mods',{id:t.id,name:t.name,modules:t.modules||[]});
+ }});
+ document.querySelectorAll('[data-act=del]').forEach(function(b){b.onclick=async function(){
+  if(!confirm('确认删除企业「'+(b.dataset.n||'')+'」？该企业全部账号与数据会被清除，不可恢复。'))return;
+  try{await api('/api/platform/tenants/'+b.dataset.id,{method:'DELETE'});tip('企业已删除');load()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-act=paid]').forEach(function(b){b.onclick=async function(){
+  if(!confirm('把「'+(b.dataset.n||'')+'」转为正式版（已付费）？转正后永久可用、不再受试用期限制。'))return;
+  try{await api('/api/platform/tenants/'+b.dataset.id+'/trial',{method:'POST',body:JSON.stringify({plan:'paid'})});tip('已转为正式版');load()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-act=endtrial]').forEach(function(b){b.onclick=async function(){
+  if(!confirm('确认结束该企业的试用期？结束后该企业将无法登录。'))return;
+  try{await api('/api/platform/tenants/'+b.dataset.id+'/end-trial',{method:'POST',body:'{}'});tip('试用期已结束');load()}catch(e){tip(e.message)}
+ }});
+}
+function modList(sel){return (state.data&&state.data.modules||[]).map(function(m){return '<label style="font-size:12px;display:flex;gap:4px;align-items:center"><input type="checkbox" name="mod" value="'+m[0]+'" '+(sel.indexOf(m[0])>=0?'checked':'')+' style="width:auto;height:auto;margin:0">'+m[1]+'</label>'}).join('')}
+function openModal(mode,ctx){
+ state.mode=mode;state.ctx=ctx;$('#merr').style.display='none';
+ $('#mt').textContent=mode==='new'?'开通新企业':(mode==='mods'?'模块授权 · '+((ctx&&ctx.name)||''):'重置密码 · '+((ctx&&ctx.name)||''));
+ var f=$('#mf');
+ if(mode==='new'){
+  f.innerHTML='<input name="company" placeholder="企业名称"><input name="username" placeholder="管理员账号"><input name="real_name" placeholder="管理员姓名"><input name="phone" placeholder="手机号（选填）"><input name="password" placeholder="初始密码（至少6位）"><input name="days" placeholder="试用天数（留空＝正式版）"><div style="font-size:12px;color:#64748b;margin:6px 0 4px">开通模块</div><div style="display:flex;flex-wrap:wrap;gap:10px">'+modList((state.data.modules||[]).map(function(m){return m[0]}))+'</div>';
+ }else if(mode==='mods'){
+  f.innerHTML='<div style="font-size:12px;color:#64748b;margin-bottom:8px">勾选这家企业可以使用的模块（不勾选的模块在 ERP 里不可见/不可用）</div><div style="display:flex;flex-wrap:wrap;gap:10px">'+modList(ctx.modules||[])+'</div>';
+ }else{
+  f.innerHTML='<input name="username" placeholder="要重置的账号"><input name="password" placeholder="新密码（至少6位）">';
+ }
+ $('#modal').classList.add('on');
+}
+$('#cancel').onclick=function(){$('#modal').classList.remove('on')};
+$('#newTenant').onclick=function(){openModal('new')};
+$('#ok').onclick=async function(){
+ var fd=new FormData($('#mf')),err=$('#merr');err.style.display='none';
+ try{
+  if(state.mode==='mods'){
+   var mods=Array.from(document.querySelectorAll('#mf input[name=mod]:checked')).map(function(x){return x.value});
+   await api('/api/platform/tenants/'+state.ctx.id+'/modules',{method:'POST',body:JSON.stringify({modules:mods})});tip('模块已更新');
+  }else if(state.mode==='new'){
+   var b={company:fd.get('company'),username:fd.get('username'),real_name:fd.get('real_name'),phone:fd.get('phone'),password:fd.get('password')};
+   if(!b.company||!b.username)throw new Error('企业名称和账号必填');
+   if(String(b.password||'').length<6)throw new Error('密码至少 6 位');
+   b.modules=Array.from(document.querySelectorAll('#mf input[name=mod]:checked')).map(function(x){return x.value});
+   var dv=String(fd.get('days')||'').trim(); if(dv!=='')b.trialDays=Number(dv);
+   await api('/api/platform/tenants',{method:'POST',body:JSON.stringify(b)});tip('企业已开通');
+  }else{
+   await api('/api/platform/tenants/'+state.ctx.id+'/reset-password',{method:'POST',body:JSON.stringify({username:fd.get('username'),password:fd.get('password')})});tip('密码已重置');
+  }
+  $('#modal').classList.remove('on');load();
+ }catch(e){err.textContent=e.message;err.style.display='block'}
+};
+
+/* ---------- 收费设置 ---------- */
+function kindName(k){return ({wechat:'微信收款码',alipay:'支付宝收款码',bank:'银行转账',other:'其他'})[k]||k}
+async function drawPay(){
+ var d=await api('/api/platform/pay');
+ var h='<h3 style="margin:0 0 8px;font-size:15px">套餐价格</h3><table><thead><tr><th>套餐</th><th>月数</th><th>价格（元）</th><th>说明</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+ d.plans.forEach(function(p){
+  h+='<tr data-plan="'+p.id+'"><td><input data-f="name" value="'+esc(p.name)+'" style="width:150px;height:30px;margin:0"></td>'+
+   '<td><input data-f="months" type="number" value="'+p.months+'" style="width:70px;height:30px;margin:0"></td>'+
+   '<td><input data-f="price" type="number" value="'+p.price+'" style="width:90px;height:30px;margin:0"></td>'+
+   '<td><input data-f="desc" value="'+esc(p.desc||'')+'" style="width:260px;height:30px;margin:0"></td>'+
+   '<td>'+(p.status===1?'<span class="pill on">启用</span>':'<span class="pill off">停用</span>')+'</td>'+
+   '<td><button class="sm" data-saveplan="'+p.id+'">保存</button> <button class="sm ghost" data-togplan="'+p.id+'" data-s="'+p.status+'">'+(p.status===1?'停用':'启用')+'</button></td></tr>';
+ });
+ h+='</tbody></table>';
+
+ h+='<h3 style="margin:20px 0 8px;font-size:15px">缴费渠道（企业升级时展示的收款码）</h3>';
+ if(!d.channels.length)h+='<p style="font-size:13px;color:#64748b">还没有渠道，用下面表单添加一个。</p>';
+ d.channels.forEach(function(c){
+  h+='<div class="panel" style="padding:12px;margin-bottom:10px" data-ch="'+c.id+'">'+
+   '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start">'+
+   '<div style="width:72px;text-align:center">'+(c.qr?'<img src="'+esc(c.qr)+'" style="width:64px;height:64px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px">':'<div style="width:64px;height:64px;border:1px dashed #cbd5e1;border-radius:6px;font-size:11px;color:#94a3b8;display:flex;align-items:center;justify-content:center">无码</div>')+'</div>'+
+   '<div style="flex:1;min-width:280px">'+
+   '<input data-f="name" value="'+esc(c.name)+'" placeholder="渠道名称" style="height:32px;margin-bottom:6px">'+
+   '<div style="display:flex;gap:6px;flex-wrap:wrap">'+
+   '<select data-f="kind" style="width:120px;height:32px;margin:0">'+['wechat','alipay','bank','other'].map(function(k){return '<option value="'+k+'" '+(c.kind===k?'selected':'')+'>'+kindName(k)+'</option>'}).join('')+'</select>'+
+   '<input data-f="account" value="'+esc(c.account||'')+'" placeholder="收款人/账号" style="flex:1;min-width:140px;height:32px;margin:0">'+
+   '</div>'+
+   '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">'+
+   '<input data-f="qr" value="'+esc(c.qr||'')+'" placeholder="二维码地址，或右侧上传" style="flex:1;min-width:180px;height:32px;margin:0">'+
+   '<input type="file" accept="image/*" data-qrfile="'+c.id+'" style="width:130px;height:32px;margin:0;font-size:12px">'+
+   '</div>'+
+   '<input data-f="note" value="'+esc(c.note||'')+'" placeholder="付款说明（选填）" style="height:32px;margin:6px 0">'+
+   '</div>'+
+   '<div style="display:flex;flex-direction:column;gap:6px">'+
+   '<span class="pill '+(c.status===1?'on':'off')+'">'+(c.status===1?'启用中':'已停用')+'</span>'+
+   '<button class="sm" data-savech="'+c.id+'">保存</button>'+
+   '<button class="sm ghost" data-togch="'+c.id+'" data-s="'+c.status+'">'+(c.status===1?'停用':'启用')+'</button>'+
+   '<button class="sm danger" data-delch="'+c.id+'">删除</button>'+
+   '</div></div></div>';
+ });
+
+ h+='<h3 style="margin:20px 0 8px;font-size:15px">新增渠道</h3>'+
+  '<div class="panel" style="padding:12px"><div id="newch" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+
+  '<input name="name" placeholder="渠道名称，如 微信收款码（财务）">'+
+  '<select name="kind">'+['wechat','alipay','bank','other'].map(function(k){return '<option value="'+k+'">'+kindName(k)+'</option>'}).join('')+'</select>'+
+  '<input name="account" placeholder="收款人 / 银行账号">'+
+  '<input name="qr" placeholder="二维码图片地址（/pay-demo-qr.png）">'+
+  '<input type="file" name="file" accept="image/*" style="font-size:12px">'+
+  '<input name="note" placeholder="付款说明">'+
+  '</div><button class="sm" id="addch" style="margin-top:8px">＋ 添加渠道</button></div>';
+
+ $('#panel').innerHTML=h;
+
+ document.querySelectorAll('[data-saveplan]').forEach(function(b){b.onclick=async function(){
+  var row=b.closest('tr'),b2={};
+  row.querySelectorAll('[data-f]').forEach(function(i){b2[i.dataset.f]=i.value});
+  try{await api('/api/platform/plans/'+b.dataset.saveplan,{method:'PUT',body:JSON.stringify(b2)});tip('套餐已保存');drawPay()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-togplan]').forEach(function(b){b.onclick=async function(){
+  try{await api('/api/platform/plans/'+b.dataset.togplan,{method:'PUT',body:JSON.stringify({status:Number(b.dataset.s)===1?0:1})});tip('已更新');drawPay()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-savech]').forEach(function(b){b.onclick=async function(){
+  var box=b.closest('[data-ch]'),b2={};
+  box.querySelectorAll('[data-f]').forEach(function(i){b2[i.dataset.f]=i.value});
+  try{await api('/api/platform/channels/'+b.dataset.savech,{method:'PUT',body:JSON.stringify(b2)});tip('渠道已保存');drawPay()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-togch]').forEach(function(b){b.onclick=async function(){
+  try{await api('/api/platform/channels/'+b.dataset.togch,{method:'PUT',body:JSON.stringify({status:Number(b.dataset.s)===1?0:1})});tip('已更新');drawPay()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-delch]').forEach(function(b){b.onclick=async function(){
+  if(!confirm('删除这个缴费渠道？已生成的订单记录不受影响。'))return;
+  try{await api('/api/platform/channels/'+b.dataset.delch,{method:'DELETE'});tip('渠道已删除');drawPay()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-qrfile]').forEach(function(f){f.onchange=function(){
+  var file=f.files&&f.files[0];if(!file)return;
+  if(file.size>400*1024)return tip('图片不要超过 400KB');
+  var rd=new FileReader();
+  rd.onload=function(){var box=f.closest('[data-ch]');box.querySelector('[data-f=qr]').value=String(rd.result);tip('图片已读入，点保存生效')};
+  rd.readAsDataURL(file);
+ }});
+ $('#addch').onclick=async function(){
+  var g=$('#newch'),b2={};
+  g.querySelectorAll('input[name],select[name]').forEach(function(i){if(i.name!=='file')b2[i.name]=i.value});
+  if(!String(b2.name||'').trim())return tip('请填写渠道名称');
+  var file=g.querySelector('input[name=file]').files&&g.querySelector('input[name=file]').files[0];
+  var go=async function(){try{await api('/api/platform/channels',{method:'POST',body:JSON.stringify(b2)});tip('渠道已添加');drawPay()}catch(e){tip(e.message)}};
+  if(file){
+   if(file.size>400*1024)return tip('图片不要超过 400KB');
+   var rd=new FileReader();rd.onload=function(){b2.qr=String(rd.result);go()};rd.readAsDataURL(file);
+  }else go();
+ };
+}
+
+/* ---------- 升级订单 ---------- */
+async function drawUpgrade(){
+ var d=await api('/api/platform/pay');
+ var list=d.orders||[];
+ var st={pending:['待确认',''],paid:['已开通','on'],rejected:['已驳回','off']};
+ if(!list.length){$('#panel').innerHTML='<p style="font-size:13px;color:#64748b">还没有企业提交升级申请。</p>';return}
+ $('#panel').innerHTML='<table><thead><tr><th>订单号</th><th>企业</th><th>套餐</th><th>金额</th><th>渠道</th><th>付款人</th><th>申请时间</th><th>状态</th><th>操作</th></tr></thead><tbody>'+
+ list.map(function(o){
+  var s=st[o.status]||[o.status,''];
+  return '<tr><td>'+esc(o.no)+'</td><td>'+esc(o.tenant_name||'')+'</td><td>'+esc(o.plan_name||'')+'</td><td>¥'+Number(o.amount||0).toLocaleString('zh-CN')+'</td><td>'+esc(o.channel_name||'')+'</td><td>'+esc(o.holder||'—')+'</td><td>'+esc(o.created_at||'')+'</td><td><span class="pill '+s[1]+'">'+s[0]+'</span></td><td>'+
+  (o.status==='pending'?'<button class="sm ok" data-confirm="'+o.id+'" data-n="'+esc(o.tenant_name||'')+'" data-a="'+o.amount+'">确认收款</button> <button class="sm danger" data-reject="'+o.id+'">驳回</button>':'<span style="color:#94a3b8;font-size:12px">'+esc(o.paid_at||o.operator||'')+'</span>')+
+  '</td></tr>';
+ }).join('')+'</tbody></table>'+
+ '<p style="font-size:12px;color:#64748b;margin-top:10px">确认收款后：企业自动转为正式版，服务到期日按套餐月数从原到期日（试用未到期）或今天起顺延。</p>';
+
+ document.querySelectorAll('[data-confirm]').forEach(function(b){b.onclick=async function(){
+  if(!confirm('确认已收到「'+(b.dataset.n||'')+'」的 ¥'+b.dataset.a+' ？确认后该企业立即转为正式版。'))return;
+  try{var r=await api('/api/platform/upgrade-orders/'+b.dataset.confirm+'/confirm',{method:'POST',body:'{}'});tip('已开通 · 服务至 '+((r.tenant&&r.tenant.trial_end)||''));drawUpgrade()}catch(e){tip(e.message)}
+ }});
+ document.querySelectorAll('[data-reject]').forEach(function(b){b.onclick=async function(){
+  var reason=prompt('驳回原因（会记录在订单备注里）','未收到款');
+  if(reason===null)return;
+  try{await api('/api/platform/upgrade-orders/'+b.dataset.reject+'/reject',{method:'POST',body:JSON.stringify({reason:reason})});tip('已驳回');drawUpgrade()}catch(e){tip(e.message)}
+ }});
+}
+
+if(tk()){api('/api/auth/me').then(function(u){if(u.role==='super')enter()}).catch(function(){})}
+</script>
+</body>
+</html>
