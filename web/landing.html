@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>内衣工厂 ERP · 订单、物料、生产、库存、财务一体化</title>
+<meta name="description" content="面向内衣工厂与工贸一体的轻量 ERP：销售打样、BOM 与工艺路线、采购物料、排产报工、品质检验、仓储库存、计件工资与财务结算，一个系统跑完。">
+<style>
+:root{
+  --ink:#0a1526; --ink2:#0f213d; --panel:#12233d; --line:rgba(148,178,214,.18);
+  --txt:#e8f0fb; --dim:#9fb3cd; --acc:#34d3a6; --acc2:#2f7cf6; --warn:#f0b64b;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ink);color:var(--txt);font:16px/1.6 "PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:11px;font-weight:650;font-size:15px;border:1px solid transparent;transition:.18s;cursor:pointer}
+.btn-main{background:linear-gradient(135deg,#37e0b0,#1fb98d);color:#04241b;box-shadow:0 12px 30px -12px rgba(52,211,166,.75)}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 18px 38px -14px rgba(52,211,166,.9)}
+.btn-ghost{border-color:var(--line);color:var(--txt);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{background:rgba(255,255,255,.08);border-color:rgba(148,178,214,.4)}
+/* 顶栏 */
+header{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(10,21,38,.78);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:70px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.4px;font-size:17px}
+.mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#34d3a6,#2f7cf6);display:grid;place-items:center;color:#04241b;font-weight:900;font-size:15px}
+.nav-links{display:flex;gap:26px;color:var(--dim);font-size:14.5px}
+.nav-links a:hover{color:var(--txt)}
+.nav-cta{display:flex;align-items:center;gap:12px}
+.nav-cta .btn{padding:10px 20px;font-size:14px}
+/* 首屏 */
+.hero{position:relative;overflow:hidden;padding:64px 0 58px}
+.hero:before{content:"";position:absolute;inset:-30% -10% auto;height:760px;background:
+  radial-gradient(520px 300px at 18% 12%,rgba(52,211,166,.20),transparent 70%),
+  radial-gradient(620px 340px at 82% 6%,rgba(47,124,246,.24),transparent 72%);filter:blur(6px);pointer-events:none}
+.hero:after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(circle at 50% 30%,#000 20%,transparent 76%);opacity:.5;pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:999px;border:1px solid rgba(52,211,166,.34);background:rgba(52,211,166,.09);color:#9df2d6;font-size:13px;font-weight:600}
+h1{font-size:clamp(34px,4.1vw,55px);line-height:1.14;letter-spacing:-1px;margin:22px 0 18px;font-weight:850}
+h1 em{font-style:normal;background:linear-gradient(100deg,#4be3b6,#5aa6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--dim);font-size:17px;max-width:35em;margin:0 0 30px}
+.lead b{color:#d7e5f7;font-weight:600}
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.small-note{color:#7f93ad;font-size:13px;margin-top:16px}
+/* 产品预览卡 */
+.preview{position:relative;border-radius:18px;border:1px solid var(--line);background:linear-gradient(180deg,#14263f,#0e1c30);box-shadow:0 40px 80px -40px rgba(0,0,0,.9);overflow:hidden}
+.preview-bar{display:flex;align-items:center;gap:7px;padding:12px 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.dot{width:9px;height:9px;border-radius:50%;background:#33507a}
+.preview-title{margin-left:8px;font-size:12.5px;color:#8ea6c4}
+.preview-body{display:grid;grid-template-columns:112px 1fr;min-height:268px}
+.side{padding:14px 10px;border-right:1px solid var(--line);display:grid;gap:5px;align-content:start;background:rgba(8,18,32,.55)}
+.side span{font-size:12px;color:#8aa2c0;padding:7px 10px;border-radius:8px}
+.side span.on{background:rgba(52,211,166,.14);color:#8ff0d2;font-weight:600}
+.panel{padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.kpi i{display:block;font-style:normal;font-size:11.5px;color:#8ea6c4}
+.kpi strong{font-size:21px;letter-spacing:.5px;color:#eaf5ff}
+.kpi strong s{text-decoration:none;font-size:12px;color:#68b9a2;margin-left:3px}
+.rows{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#a8bdd6;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:rgba(255,255,255,.02)}
+.row b{color:#e9f3ff;font-weight:650}
+.tagx{margin-left:auto;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(52,211,166,.14);color:#7fe9c9;border:1px solid rgba(52,211,166,.28)}
+.tagx.warn{background:rgba(240,182,75,.14);color:#f3c877;border-color:rgba(240,182,75,.3)}
+/* 区块通用 */
+section.band{padding:84px 0;border-top:1px solid var(--line)}
+.sec-head{max-width:44em;margin-bottom:42px}
+.sec-head h2{font-size:clamp(25px,2.6vw,34px);margin:0 0 12px;letter-spacing:-.4px}
+.sec-head p{color:var(--dim);margin:0;font-size:15.5px}
+.grid{display:grid;gap:18px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{border:1px solid var(--line);border-radius:15px;padding:24px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));transition:.2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(52,211,166,.38);box-shadow:0 22px 44px -28px rgba(0,0,0,.9)}
+.icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:rgba(52,211,166,.12);border:1px solid rgba(52,211,166,.26);margin-bottom:15px}
+.icon svg{width:20px;height:20px;stroke:#5fe4bd;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card h3{margin:0 0 8px;font-size:16.5px}
+.card p{margin:0;color:var(--dim);font-size:14px;line-height:1.68}
+/* 流程 */
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;counter-reset:s}
+.step{position:relative;border:1px solid var(--line);border-radius:13px;padding:16px 13px;background:rgba(255,255,255,.03);text-align:center}
+.step:after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:1px;background:var(--line)}
+.step:last-child:after{display:none}
+.step i{font-style:normal;display:block;font-size:11px;color:#6f88a6;margin-bottom:6px}
+.step b{font-size:14px;font-weight:650;color:#dbe9fa}
+/* 数据带 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;border:1px solid var(--line);border-radius:18px;padding:32px;background:linear-gradient(120deg,rgba(52,211,166,.09),rgba(47,124,246,.09))}
+.stat b{display:block;font-size:30px;letter-spacing:-.5px;background:linear-gradient(100deg,#5fe4bd,#7fb4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{color:var(--dim);font-size:13.5px}
+/* 步骤 */
+.how{counter-reset:h;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.how-card{border:1px solid var(--line);border-radius:15px;padding:26px;background:rgba(255,255,255,.03)}
+.how-card:before{counter-increment:h;content:"0" counter(h);display:block;font-size:13px;font-weight:800;color:#4be3b6;letter-spacing:2px;margin-bottom:12px}
+.how-card h3{margin:0 0 8px;font-size:16.5px}
+.how-card p{margin:0;color:var(--dim);font-size:14px}
+/* CTA */
+.cta{position:relative;overflow:hidden;border-radius:22px;padding:56px;border:1px solid rgba(52,211,166,.3);background:linear-gradient(120deg,rgba(52,211,166,.16),rgba(47,124,246,.14));text-align:center}
+.cta h2{font-size:clamp(24px,2.8vw,34px);margin:0 0 14px}
+.cta p{color:#c3d6ec;margin:0 auto 28px;max-width:38em}
+/* 页脚 */
+footer{border-top:1px solid var(--line);padding:38px 0 46px;color:#7f93ad;font-size:13.5px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot a{color:#9fb3cd}
+.foot a:hover{color:#fff}
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:38px}
+  .g4,.g3{grid-template-columns:repeat(2,1fr)}
+  .flow{grid-template-columns:repeat(2,1fr)}
+  .step:after{display:none}
+  .stats{grid-template-columns:repeat(2,1fr);padding:24px}
+  .how{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .cta{padding:36px 22px}
+}
+@media(max-width:560px){
+  .g4,.g3{grid-template-columns:1fr}
+  .preview-body{grid-template-columns:1fr}
+  .side{display:none}
+  .kpis{grid-template-columns:repeat(3,1fr);gap:8px}
+  .kpi{padding:9px 8px}
+  .kpi strong{font-size:17px}
+  .kpi i{font-size:10.5px}
+  .rows .row{font-size:11.5px;gap:6px}
+  .hero{padding:42px 0 52px}
+  .hero-actions{gap:10px}
+  .hero-actions .btn{flex:1 1 100%;justify-content:center}
+  .nav-cta .btn-ghost{display:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/"><span class="mark">衣</span>内衣工厂 ERP</a>
+    <nav class="nav-links">
+      <a href="#features">功能</a>
+      <a href="#flow">全链路</a>
+      <a href="#why">为什么选它</a>
+      <a href="#start">开通流程</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost" href="/demo">看演示</a>
+      <a class="btn btn-main" href="/register.html">免费开通</a>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="pill">专为内衣工厂 / 工贸一体做的轻量 ERP</span>
+      <h1>订单、面料、工位、<br><em>账目</em>，装进一个系统</h1>
+      <p class="lead">从客户下单、打样、<b>BOM 算料</b>，到采购收料、车间<b>扫码报工</b>、质检入库，再到计件工资与应收应付——一条线跑通，不用再靠一堆 Excel 和微信群对账。</p>
+      <div class="hero-actions">
+        <a class="btn btn-main" href="/register.html">免费开通（14 天试用）</a>
+        <a class="btn btn-ghost" href="/demo">先看系统演示 →</a>
+      </div>
+      <p class="small-note">每家企业独立数据库，数据互不可见 · 开通即用，14 天试用，无需安装</p>
+    </div>
+
+    <div class="preview" aria-hidden="true">
+      <div class="preview-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="preview-title">生产看板 · 今日</span></div>
+      <div class="preview-body">
+        <div class="side">
+          <span class="on">生产看板</span><span>销售与打样</span><span>技术与BOM</span><span>采购与物料</span><span>生产管理</span><span>仓储库存</span><span>财务与成本</span>
+        </div>
+        <div class="panel">
+          <div class="kpis">
+            <div class="kpi"><i>今日良品</i><strong>1 248<s>件</s></strong></div>
+            <div class="kpi"><i>不良率</i><strong>1.6<s>%</s></strong></div>
+            <div class="kpi"><i>在制工单</i><strong>12<s>张</s></strong></div>
+          </div>
+          <div class="rows">
+            <div class="row"><b>PO-2026-1208</b> 无痕内衣 · 二车间 <span class="tagx">报工中</span></div>
+            <div class="row"><b>PO-2026-1209</b> 无钢圈文胸 · 一车间 <span class="tagx warn">待质检</span></div>
+            <div class="row"><b>PO-2026-1211</b> 运动背心 · 外发 <span class="tagx">已回货</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>一套系统，覆盖内衣厂真正在跑的环节</h2>
+      <p>不是通用进销存改个名字。BOM 按色码算料、工序按工艺路线计价、工资按计件结算，这些都是内衣厂每天要算的账。</p>
+    </div>
+    <div class="grid g4">
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h7"/></svg></div>
+        <h3>销售与打样</h3><p>客户档案、报价单、打样申请与版本确认，样品通过直接转生产工单，不重复录入。</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/><path d="M11 9h2M11 15h2"/></svg></div>
+        <h3>BOM 与工艺路线</h3><p>按款号+色+码建配方，自动算损耗与备料量；工序路线带工价，换版留痕可追溯。</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div>
+        <h3>采购与物料</h3><p>采购单审批、原料收货记缸号批次、领料退料与补料申请，库存和欠料一眼看清。</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 4v6l4 2"/><circle cx="12" cy="14" r="7"/></svg></div>
+        <h3>排产与扫码报工</h3><p>按产能排产到工序，工人手机扫码报工，断网也能先存本地、联网自动补传。</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+        <h3>品质与异常</h3><p>来料/过程/成品三档检验，无痕质检记剥离强度与胶痕，返工报废单独建单。</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 9l8-5 8 5v10l-8 5-8-5z"/><path d="M4 9l8 5 8-5"/></svg></div>
+        <h3>仓储与成品</h3><p>成品批次库位、分仓与寄售库存、盘点单，出入库流水对得上实物。</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 19V9m5 10V5m5 14v-6"/></svg></div>
+        <h3>计件工资</h3><p>按工序工价自动算工资，返工不计酬、补差可调整，月度关账后一键出汇总。</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M17 7H9.5a3 3 0 100 6h5a3 3 0 110 6H6"/></svg></div>
+        <h3>财务与成本</h3><p>应收应付、账龄、费用管理，工单料工费核算到单件成本，月度关账禁止倒改。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="flow">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>一条主线跑到底，中间不断链</h2>
+      <p>每个环节的产出都是下一个环节的输入：打样确认的款，直接带出 BOM；领的料，自动扣批次；报的工，进工资和成本。</p>
+    </div>
+    <div class="flow">
+      <div class="step"><i>01</i><b>接单 / 打样</b></div>
+      <div class="step"><i>02</i><b>BOM 算料</b></div>
+      <div class="step"><i>03</i><b>采购收料</b></div>
+      <div class="step"><i>04</i><b>排产领料</b></div>
+      <div class="step"><i>05</i><b>扫码报工</b></div>
+      <div class="step"><i>06</i><b>质检入库</b></div>
+      <div class="step"><i>07</i><b>结算 / 成本</b></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="why">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>为什么内衣厂用得起来</h2>
+      <p>轻量、贴工艺、权限分得清。三个人能维护，两百人同时报工也扛得住。</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>独立库</b><span>每家企业一套数据库，互不可见</span></div>
+      <div class="stat"><b>按角色</b><span>老板 / 主管 / 工人 / 财务分级授权</span></div>
+      <div class="stat"><b>200 人</b><span>同时扫码报工实测全通过</span></div>
+      <div class="stat"><b>可导出</b><span>报表一键出 Excel，数据随时带走</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="start">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>开通只要三步</h2>
+      <p>不用买服务器、不用装客户端，浏览器和手机都能用。</p>
+    </div>
+    <div class="how">
+      <div class="how-card"><h3>填企业信息</h3><p>点「免费开通」，填企业名称、管理员账号和密码，系统自动建好独立数据库和基础资料模板。</p></div>
+      <div class="how-card"><h3>建账号分工</h3><p>用管理员登录后，在「账号管理」里按车间主管、仓管、工人、财务分角色开通，谁能看什么一清二楚。</p></div>
+      <div class="how-card"><h3>录基础资料</h3><p>先建款号、颜色、尺码和物料，再做 BOM 与工艺路线，之后接单、排产、报工就能直接跑。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="cta">
+      <h2>先开一个账号，拿真实订单跑一遍</h2>
+      <p>开通即用，14 天全功能试用。数据在你自己的企业库里，随时可导出。</p>
+      <div class="hero-actions" style="justify-content:center">
+        <a class="btn btn-main" href="/register.html">免费开通（14 天试用）</a>
+        <a class="btn btn-ghost" href="/demo">看演示系统 →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>© 2026 内衣工厂 ERP · 188vip.com.cn</div>
+    <div><a href="/demo">演示系统</a> · <a href="/register.html">注册开通</a> · <a href="/login.html">企业登录</a></div>
+  </div>
+</footer>
+</body>
+</html>
